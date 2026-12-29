@@ -1,0 +1,103 @@
+name: Verify Windows release
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Published source tag without the v prefix
+        default: '3.1.0'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: devicebuddy-windows-release
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    if: github.ref == 'refs/heads/main' && github.actor == github.repository_owner
+    runs-on: windows-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      VERSION: ${{ inputs.version }}
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+    steps:
+      - name: Validate version
+        run: |
+          if ($env:VERSION -notmatch '^\d+\.\d+\.\d+$') { throw 'Use a numeric release version' }
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/v${{ inputs.version }}
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Test the unmodified release tag
+        run: |
+          $version=([xml](Get-Content -Raw BthBuddy/BthBuddy.csproj)).Project.PropertyGroup.Version
+          if ($version -ne $env:VERSION) { throw 'Version mismatch' }
+          Add-Type -AssemblyName System.Drawing
+          $photos = New-Item -ItemType Directory -Path "$env:RUNNER_TEMP\test-photos"
+          $image = [System.Drawing.Bitmap]::new(256,144)
+          $image.Save("$photos\Light.png",[System.Drawing.Imaging.ImageFormat]::Png)
+          $image.Save("$photos\Dark.jpg",[System.Drawing.Imaging.ImageFormat]::Jpeg)
+          $image.Dispose()
+          dotnet build BthBuddy.Checks -c Release
+          if ($LASTEXITCODE) { throw 'Build failed' }
+          dotnet run --project BthBuddy.Checks --no-build -c Release -- ./work/review $photos.FullName
+          if ($LASTEXITCODE) { throw 'UI regression' }
+          dotnet run --project BthBuddy.Checks --no-build -c Release -- --new-timeout
+          if ($LASTEXITCODE) { throw 'Timeout regression' }
+      - name: Install verified Inno Setup on the runner
+        run: |
+          $setup="$env:RUNNER_TEMP\inno.exe"
+          Invoke-WebRequest 'https://github.com/jrsoftware/issrc/releases/download/is-7_1_1/innosetup-7.1.1-x64.exe' -OutFile $setup
+          if ((Get-FileHash $setup).Hash -ne '8a5a6711c3766a6e5fb74f280ba0e3551e719ce94538d901fdbd1f8f9920b3f0') { throw 'Unexpected compiler digest' }
+          $process=Start-Process -FilePath $setup -WindowStyle Hidden -Wait -PassThru -ArgumentList '/VERYSILENT','/NORESTART','/SUPPRESSMSGBOXES',('/DIR="'+$env:RUNNER_TEMP+'\Inno7"')
+          if ($process.ExitCode) { throw "Compiler installation failed $($process.ExitCode)" }
+      - name: Package and verify installation
+        run: |
+          ./packaging/build.ps1 -Compiler "$env:RUNNER_TEMP\Inno7\ISCC.exe"
+          $folder="release/$env:VERSION"
+          $prefix="DeviceBuddy-$env:VERSION-win-x64"
+          $exe = "$folder/$prefix-setup.exe"
+          $portable = "$env:RUNNER_TEMP\portable"
+          $testDir = "$env:RUNNER_TEMP\install-check"
+          Expand-Archive -LiteralPath "$folder/$prefix-portable.zip" -DestinationPath $portable
+          if ((Get-ChildItem $portable -File -Recurse).Count -ne 4) { throw 'Unexpected archive contents' }
+          $setup=Start-Process -FilePath $exe -WindowStyle Hidden -Wait -PassThru -ArgumentList '/VERYSILENT','/NOICONS','/NORESTART','/SUPPRESSMSGBOXES',('/DIR="'+$testDir+'"')
+          if ($setup.ExitCode) { throw "Setup failed $($setup.ExitCode)" }
+          foreach ($name in @('设备助手.exe','PRIVACY.md','使用说明.txt','THIRD-PARTY-NOTICES.txt')) {
+            if ((Get-FileHash "$testDir\$name").Hash -ne (Get-FileHash "$portable\$name").Hash) { throw "Mismatch $name" }
+          }
+          $uninstall=Start-Process -FilePath "$testDir\unins000.exe" -WindowStyle Hidden -Wait -PassThru -ArgumentList '/VERYSILENT','/NORESTART','/SUPPRESSMSGBOXES'
+          if ($uninstall.ExitCode -or (Test-Path "$testDir\设备助手.exe")) { throw 'Uninstall failed' }
+      - name: Upload complete files to existing draft only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag="v$env:VERSION"
+          $r=gh release view $tag --json isDraft,tagName,assets,databaseId | ConvertFrom-Json
+          if ($LASTEXITCODE -or !$r.isDraft -or $r.tagName -ne $tag) { throw 'An existing matching draft is required' }
+          $p="DeviceBuddy-$env:VERSION-win-x64"
+          $expected=@("$p-setup.exe","$p-portable.zip","SHA256SUMS.txt")
+          if (@($r.assets | Where-Object name -ne 'SHA256SUMS.txt').Count) { throw 'Draft has unexpected assets' }
+          Set-Location "release/$env:VERSION"
+          gh release upload $tag "$p-setup.exe" "$p-portable.zip"
+          if ($LASTEXITCODE) { throw 'Package upload failed' }
+          gh release upload $tag SHA256SUMS.txt --clobber
+          if ($LASTEXITCODE) { throw 'Checksum upload failed' }
+          $draft=gh api "repos/$env:GITHUB_REPOSITORY/releases/$($r.databaseId)" | ConvertFrom-Json
+          if (!$draft.draft -or $draft.assets.Count -ne 3) { throw 'Check draft' }
+          foreach ($file in $expected) {
+            $a=$draft.assets | Where-Object name -eq $file
+            if ($a.digest -ne ('sha256:'+(Get-FileHash $file).Hash) -or $a.size -ne (Get-Item $file).Length) { throw "Digest or size mismatch for $file" }
+            Write-Output "$file $($a.digest)"
+          }
