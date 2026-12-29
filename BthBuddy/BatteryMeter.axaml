@@ -1,0 +1,11 @@
+<StackPanel xmlns="https://github.com/avaloniaui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+       xmlns:ui="using:YolingOS.Avalonia" xmlns:local="using:BthBuddy"
+       x:Class="BthBuddy.BatteryMeter" x:ClassModifier="internal" Orientation="Horizontal" Spacing="4" IsVisible="False" VerticalAlignment="Center">
+  <TextBlock x:Name="Level" Classes="caption"/>
+  <Border VerticalAlignment="Center" BorderBrush="{DynamicResource Text.Secondary}" BorderThickness="1"
+          CornerRadius="3" Width="20" Height="11" Padding="1">
+    <Border x:Name="Fill" CornerRadius="1" HorizontalAlignment="Left"/>
+  </Border>
+  <Border Width="2" Height="5" CornerRadius="1" VerticalAlignment="Center" Background="{DynamicResource Text.Secondary}" Margin="-3,0,0,0"/>
+</StackPanel>

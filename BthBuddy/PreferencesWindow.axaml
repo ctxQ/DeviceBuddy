@@ -1,0 +1,91 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="using:YolingOS.Avalonia"
+        x:Class="BthBuddy.PreferencesWindow" x:ClassModifier="internal"
+        Classes="yoling" Width="560" MinWidth="400" MinHeight="360"
+        WindowStartupLocation="CenterScreen" SizeToContent="Height">
+  <Border Background="{DynamicResource Brush.Bg.Void}" Padding="24">
+  <Grid RowDefinitions="*,Auto" RowSpacing="16">
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Spacing="16">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+          <TextBlock x:Name="Heading" FontSize="{DynamicResource LyL.Type.TitleXl}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+          <TextBlock x:Name="VersionText" Grid.Column="1" Classes="caption"/>
+        </Grid>
+        <TextBlock x:Name="Intro" TextWrapping="Wrap" Foreground="{DynamicResource Text.Secondary}" LineHeight="22"/>
+        <ui:GlassBorder Padding="16" CornerRadius="16">
+          <StackPanel Spacing="12">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+              <ui:Icon Kind="Search" Stroke="{DynamicResource Text.Secondary}" Size="20" VerticalAlignment="Center"/>
+              <StackPanel Grid.Column="1" Spacing="4">
+                <TextBlock Text="自动搜索附近的蓝牙设备" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                <TextBlock Text="每隔约 30 秒搜索一次。关闭后仍可手动扫描。" Classes="caption" TextWrapping="Wrap"/>
+              </StackPanel>
+              <ToggleSwitch Grid.Column="2" x:Name="AutoScan" Classes="yoling" AutomationProperties.Name="自动搜索附近的蓝牙设备"
+                            VerticalAlignment="Center" MinWidth="0" OnContent="{x:Null}" OffContent="{x:Null}"/>
+            </Grid>
+            <Border Height="1" Background="{DynamicResource Divider}"/>
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+              <ui:Icon Kind="Bluetooth" Stroke="{DynamicResource Text.Secondary}" Size="20" VerticalAlignment="Center"/>
+              <StackPanel Grid.Column="1" Spacing="4">
+                <TextBlock Text="发现新设备" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                <TextBlock Text="显示 10 秒，只有点击配对才会发起连接。" Classes="caption" TextWrapping="Wrap"/>
+              </StackPanel>
+              <ToggleSwitch Grid.Column="2" x:Name="NotifyNew" Classes="yoling" AutomationProperties.Name="发现新设备"
+                            VerticalAlignment="Center" MinWidth="0" OnContent="{x:Null}" OffContent="{x:Null}"/>
+            </Grid>
+            <Border Height="1" Background="{DynamicResource Divider}"/>
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+              <ui:Icon Kind="Headphones" Stroke="{DynamicResource Text.Secondary}" Size="20" VerticalAlignment="Center"/>
+              <StackPanel Grid.Column="1" Spacing="4">
+                <TextBlock Text="蓝牙配对与连接" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                <TextBlock Text="已配对设备出现或连接时提示。" Classes="caption" TextWrapping="Wrap"/>
+              </StackPanel>
+              <ToggleSwitch Grid.Column="2" x:Name="NotifyConnected" Classes="yoling" AutomationProperties.Name="蓝牙配对与连接"
+                            VerticalAlignment="Center" MinWidth="0" OnContent="{x:Null}" OffContent="{x:Null}"/>
+            </Grid>
+            <Border Height="1" Background="{DynamicResource Divider}"/>
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+              <ui:Icon Kind="Usb" Stroke="{DynamicResource Text.Secondary}" Size="20" VerticalAlignment="Center"/>
+              <StackPanel Grid.Column="1" Spacing="4">
+                <TextBlock Text="USB 串口接入" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                <TextBlock Text="接入串口设备时显示端口号和芯片信息。" Classes="caption" TextWrapping="Wrap"/>
+              </StackPanel>
+              <ToggleSwitch Grid.Column="2" x:Name="NotifyUsb" Classes="yoling" AutomationProperties.Name="USB 串口接入"
+                            VerticalAlignment="Center" MinWidth="0" OnContent="{x:Null}" OffContent="{x:Null}"/>
+            </Grid>
+            <Border Height="1" Background="{DynamicResource Divider}"/>
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+              <ui:Icon Kind="ListChecks" Stroke="{DynamicResource Text.Secondary}" Size="20" VerticalAlignment="Center"/>
+              <StackPanel Grid.Column="1" Spacing="4">
+                <TextBlock Text="启动摘要" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                <TextBlock Text="启动时显示已配对和已连接的设备数量。" Classes="caption" TextWrapping="Wrap"/>
+              </StackPanel>
+              <ToggleSwitch Grid.Column="2" x:Name="Summary" Classes="yoling" AutomationProperties.Name="启动摘要"
+                            VerticalAlignment="Center" MinWidth="0" OnContent="{x:Null}" OffContent="{x:Null}"/>
+            </Grid>
+          </StackPanel>
+        </ui:GlassBorder>
+        <StackPanel Spacing="8">
+          <TextBlock Text="本地数据与隐私" Classes="section"/>
+          <TextBlock TextWrapping="Wrap" Classes="caption" LineHeight="20"
+                     Text="运行时读取蓝牙设备和 USB 串口状态。偏好、已选壁纸副本和错误日志仅存本机。设备助手不会上传设备信息，也不会自动配对。点击下方链接才会打开 GitHub。"/>
+          <WrapPanel>
+            <Button Classes="yoling compact ghost" x:Name="Updates" Content="查看新版本"/>
+            <Button Classes="yoling compact ghost" x:Name="Help" Content="使用与反馈"/>
+            <Button Classes="yoling compact ghost" x:Name="Logs" Content="打开日志目录"/>
+          </WrapPanel>
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+    <StackPanel Grid.Row="1" Spacing="8">
+      <TextBlock x:Name="Warning" IsVisible="False" TextWrapping="Wrap" Foreground="{DynamicResource Badge.Warning.Text}"/>
+      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+        <TextBlock Classes="caption" Text="YolingOS 2.0"/>
+        <Button Grid.Column="1" x:Name="Cancel" Classes="yoling" Content="取消"/>
+        <Button Grid.Column="2" x:Name="Apply" Classes="yoling primary"/>
+      </Grid>
+    </StackPanel>
+  </Grid>
+  </Border>
+</Window>

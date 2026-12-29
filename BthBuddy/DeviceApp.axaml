@@ -1,0 +1,22 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="BthBuddy.DeviceApp" RequestedThemeVariant="Dark">
+  <Application.Styles>
+    <StyleInclude Source="avares://YolingOS.Avalonia/Themes/Desktop.axaml"/>
+    <Style Selector="TextBlock.caption">
+      <Setter Property="FontSize" Value="{DynamicResource LyL.Type.Caption}"/>
+      <Setter Property="Foreground" Value="{DynamicResource Text.Secondary}"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="TextBlock.section">
+      <Setter Property="FontSize" Value="{DynamicResource LyL.Type.TitleSm}"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="Button.yoling.row">
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Setter Property="Padding" Value="8,4"/>
+    </Style>
+  </Application.Styles>
+</Application>

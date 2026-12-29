@@ -1,0 +1,42 @@
+<Grid xmlns="https://github.com/avaloniaui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+       xmlns:ui="using:YolingOS.Avalonia" xmlns:local="using:BthBuddy"
+       x:Class="BthBuddy.WallpaperTile" x:ClassModifier="internal" >
+  <ui:GlassBorder x:Name="Card" Padding="16" CornerRadius="16">
+    <StackPanel Spacing="12">
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" MinHeight="28">
+        <ui:Icon x:Name="ModeIcon" Stroke="{DynamicResource Text.Secondary}"/>
+        <TextBlock Grid.Column="1" x:Name="Heading" Classes="section"/>
+        <ui:StatusBadge Grid.Column="2" x:Name="Selected" Kind="Success"/>
+      </Grid>
+      <Grid Height="164">
+        <Button x:Name="Choose" Classes="yoling" Padding="0" BorderThickness="0" HorizontalAlignment="Stretch"
+                VerticalAlignment="Stretch" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
+                Click="Browse" ToolTip.Tip="选择图片或将图片拖到这里">
+          <ui:ContinuousBorder x:Name="Rim" BorderBrush="{DynamicResource Border.Control}" BorderThickness="1"
+                               Background="{DynamicResource Brush.Bg.Content}" CornerRadius="12" Padding="1">
+            <ui:ContinuousBorder x:Name="Picture" CornerRadius="11">
+              <StackPanel x:Name="Placeholder" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8">
+                <ui:Icon Kind="Folder" Size="28" Stroke="{DynamicResource Text.Secondary}" HorizontalAlignment="Center"/>
+                <TextBlock x:Name="PlaceholderText" Foreground="{DynamicResource Text.Secondary}"/>
+              </StackPanel>
+            </ui:ContinuousBorder>
+          </ui:ContinuousBorder>
+        </Button>
+        <Button x:Name="Remove" Classes="yoling icon" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="8"
+                Background="{DynamicResource Brush.Bg.ContentRaised}" ToolTip.Tip="移除选图" Click="Clear">
+          <ui:Icon Kind="Close" Size="16"/>
+        </Button>
+      </Grid>
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+        <TextBlock x:Name="FileLabel" Classes="caption" TextTrimming="CharacterEllipsis"/>
+        <TextBlock x:Name="Resolution" Grid.Column="1" Classes="caption"/>
+      </Grid>
+      <Button x:Name="FromDesktop" Classes="yoling compact" HorizontalAlignment="Stretch" Click="PickDesktop">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <ui:Icon Kind="Monitor" Size="16"/><TextBlock Text="使用当前壁纸"/>
+        </StackPanel>
+      </Button>
+    </StackPanel>
+  </ui:GlassBorder>
+</Grid>

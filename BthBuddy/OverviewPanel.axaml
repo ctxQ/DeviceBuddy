@@ -1,0 +1,47 @@
+<StackPanel xmlns="https://github.com/avaloniaui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+       xmlns:ui="using:YolingOS.Avalonia" xmlns:local="using:BthBuddy"
+       x:Class="BthBuddy.OverviewPanel" x:ClassModifier="internal" Spacing="8">
+  <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="4">
+    <TextBlock Text="设备列表" Classes="section" Margin="0,0,4,0"/>
+    <TextBlock Grid.Column="1" x:Name="Summary" Classes="caption" TextTrimming="CharacterEllipsis"/>
+    <Button Grid.Column="2" x:Name="RefreshButton" Classes="yoling icon" ToolTip.Tip="立即扫描" AutomationProperties.Name="立即扫描">
+      <ui:Icon Kind="Refresh" Size="16"/>
+    </Button>
+    <Button Grid.Column="3" x:Name="CloseButton" Classes="yoling icon" ToolTip.Tip="关闭" AutomationProperties.Name="关闭设备列表">
+      <ui:Icon Kind="Close" Size="16"/>
+    </Button>
+  </Grid>
+  <TextBlock x:Name="Message" Classes="caption" Foreground="{DynamicResource Badge.Warning.Text}" TextWrapping="Wrap" IsVisible="False"/>
+  <Border Height="1" Background="{DynamicResource Divider}"/>
+  <StackPanel Orientation="Horizontal" Spacing="8">
+    <ui:Icon Kind="Bluetooth" Stroke="{DynamicResource Semantic.Info}" Size="16"/>
+    <TextBlock Text="蓝牙" FontWeight="SemiBold"/>
+  </StackPanel>
+  <ScrollViewer x:Name="BluetoothScroll" MaxHeight="268" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel>
+      <TextBlock x:Name="EmptyBluetooth" Classes="caption" Margin="0,4,0,8"/>
+      <StackPanel x:Name="Online"/>
+      <ToggleButton x:Name="Disclosure" Classes="chip" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                    Padding="8,4" MinHeight="34" AutomationProperties.Name="展开或收起已配对设备">
+        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+          <TextBlock Classes="caption" Text="已配对，未连接"/>
+          <TextBlock x:Name="PairedCount" Grid.Column="1" Classes="caption"/>
+          <ui:Icon Grid.Column="2" x:Name="Chevron" Size="16" Kind="ChevronDown"/>
+        </Grid>
+      </ToggleButton>
+      <StackPanel x:Name="Paired" IsVisible="False"/>
+    </StackPanel>
+  </ScrollViewer>
+  <Border Height="1" Background="{DynamicResource Divider}"/>
+  <StackPanel Orientation="Horizontal" Spacing="8">
+    <ui:Icon Kind="Usb" Stroke="{DynamicResource Semantic.Info}" Size="16"/>
+    <TextBlock Text="USB 串口" FontWeight="SemiBold"/>
+  </StackPanel>
+  <ScrollViewer x:Name="UsbScroll" MaxHeight="112" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel>
+      <TextBlock x:Name="EmptySerial" Classes="caption" Text="暂无串口设备" Margin="0,0,0,4"/>
+      <StackPanel x:Name="Ports"/>
+    </StackPanel>
+  </ScrollViewer>
+</StackPanel>

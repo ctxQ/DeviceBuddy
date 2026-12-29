@@ -1,0 +1,50 @@
+<Grid xmlns="https://github.com/avaloniaui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+       xmlns:ui="using:YolingOS.Avalonia" xmlns:local="using:BthBuddy"
+       x:Class="BthBuddy.WallpaperPanel" x:ClassModifier="internal" Background="{DynamicResource Brush.Bg.Void}">
+  <Grid x:Name="Editor" RowDefinitions="*,Auto" Margin="24" MaxWidth="960">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Spacing="20" SizeChanged="Reflow">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Text="壁纸设置" FontSize="{DynamicResource LyL.Type.TitleXl}" FontWeight="SemiBold"/>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <ui:Icon x:Name="SystemIcon" Size="16" Stroke="{DynamicResource Text.Secondary}"/>
+            <TextBlock Classes="caption" x:Name="SystemLabel"/>
+          </StackPanel>
+        </Grid>
+        <StackPanel Spacing="8">
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="16" RowDefinitions="Auto,Auto" RowSpacing="8">
+            <TextBlock Text="切换方式"/>
+            <TextBlock Text="图片布局" Grid.Column="1"/>
+            <ComboBox x:Name="Rule" Classes="yoling" Grid.Row="1" HorizontalAlignment="Stretch" AutomationProperties.Name="切换方式"/>
+            <ComboBox x:Name="Fit" Classes="yoling" Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch" AutomationProperties.Name="图片布局"/>
+          </Grid>
+          <TextBlock x:Name="Hint" TextWrapping="Wrap" Classes="caption" FontSize="{DynamicResource LyL.Type.BodySm}"/>
+        </StackPanel>
+        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" Margin="0,0,0,4">
+          <local:WallpaperTile x:Name="Light" Margin="0,0,8,0"/>
+          <local:WallpaperTile x:Name="Dark" Grid.Column="1" Margin="8,0,0,0"/>
+        </Grid>
+      </StackPanel>
+    </ScrollViewer>
+    <StackPanel Grid.Row="1" Spacing="12" Margin="0,16,0,0">
+      <TextBlock x:Name="Feedback" Foreground="{DynamicResource Badge.Warning.Text}" TextWrapping="Wrap" IsVisible="False"/>
+      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+        <StackPanel x:Name="Tools" Orientation="Horizontal" Spacing="4" HorizontalAlignment="Left">
+          <Button x:Name="Swap" Classes="yoling ghost compact" ToolTip.Tip="互换图片" AutomationProperties.Name="互换图片" Padding="8,4">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <ui:Icon Kind="Sort" Size="18"/><TextBlock x:Name="SwapText" Text="互换图片"/>
+            </StackPanel>
+          </Button>
+          <Button x:Name="Restore" Classes="yoling ghost compact" ToolTip.Tip="恢复雪山" AutomationProperties.Name="恢复雪山" Padding="8,4">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <ui:Icon Kind="Undo" Size="18"/><TextBlock x:Name="RestoreText" Text="恢复雪山"/>
+            </StackPanel>
+          </Button>
+        </StackPanel>
+        <Button x:Name="Cancel" Grid.Column="1" Classes="yoling" Content="取消"/>
+        <Button x:Name="Apply" Grid.Column="2" Classes="yoling primary" Content="保存并应用"/>
+      </Grid>
+    </StackPanel>
+  </Grid>
+</Grid>
