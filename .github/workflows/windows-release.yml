@@ -4,7 +4,7 @@ on:
     inputs:
       version:
         description: Published source tag without the v prefix
-        default: '3.1.0'
+        default: '3.2.0'
         required: true
         type: string
 
@@ -67,6 +67,8 @@ jobs:
           ./packaging/build.ps1 -Compiler "$env:RUNNER_TEMP\Inno7\ISCC.exe"
           $folder="release/$env:VERSION"
           $prefix="DeviceBuddy-$env:VERSION-win-x64"
+          dotnet run --project BthBuddy.Checks --no-build -c Release -- --verify-update-package "$folder/$prefix-portable.zip"
+          if ($LASTEXITCODE) { throw 'Updater rejected release archive' }
           $exe = "$folder/$prefix-setup.exe"
           $portable = "$env:RUNNER_TEMP\portable"
           $testDir = "$env:RUNNER_TEMP\install-check"

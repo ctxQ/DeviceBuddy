@@ -15,10 +15,18 @@
 
 | 下载文件 | 如何使用 |
 | --- | --- |
-| [中文版安装包](https://github.com/ctxQ/DeviceBuddy/releases/download/v3.1.0/DeviceBuddy-3.1.0-win-x64-setup.exe) | 为当前用户安装，添加开始菜单入口，可在 Windows 设置中卸载 |
-| [免安装 ZIP](https://github.com/ctxQ/DeviceBuddy/releases/download/v3.1.0/DeviceBuddy-3.1.0-win-x64-portable.zip) | 完整解压，运行「设备助手.exe」。如需开机启动，先把文件夹放到固定位置 |
+| [中文版安装包](https://github.com/ctxQ/DeviceBuddy/releases/download/v3.2.0/DeviceBuddy-3.2.0-win-x64-setup.exe) | 为当前用户安装，添加开始菜单入口，可在 Windows 设置中卸载 |
+| [免安装 ZIP](https://github.com/ctxQ/DeviceBuddy/releases/download/v3.2.0/DeviceBuddy-3.2.0-win-x64-portable.zip) | 完整解压，运行「设备助手.exe」。如需开机启动，先把文件夹放到固定位置 |
 
-本版未做代码签名。请从本仓库 Releases 下载，使用 PowerShell 的 `Get-FileHash 文件路径 -Algorithm SHA256` 与同版本的 [SHA256SUMS.txt](https://github.com/ctxQ/DeviceBuddy/releases/download/v3.1.0/SHA256SUMS.txt) 核对。更新前请先右击托盘图标退出旧版，再安装新版或替换解压目录。安装版与便携版共享当前 Windows 用户的设置和壁纸副本。
+本版未做代码签名。请从本仓库 Releases 下载，使用 PowerShell 的 `Get-FileHash 文件路径 -Algorithm SHA256` 与同版本的 [SHA256SUMS.txt](https://github.com/ctxQ/DeviceBuddy/releases/download/v3.2.0/SHA256SUMS.txt) 核对。安装版与便携版共享当前 Windows 用户的设置和壁纸副本。
+
+## 检查与安装更新
+
+**3.1.0 及更早版本需先手动升级一次。** 右击托盘图标退出旧版，再运行新版安装包。便携版请先备份旧程序，将新版解压到原位置，保留原程序路径。
+
+从 3.2.0 起，右击托盘图标进入「偏好设置与关于」。默认在启动约 45 秒后及连续运行期间每 24 小时向 GitHub 查询正式版。可关闭「自动检查更新」并保存，也可以随时手动点击「检查更新」。
+
+发现新版时，顶部刘海和托盘菜单会提示。先保存偏好、关闭壁纸设置，再点击「一键更新」。下载期间可以取消。设备助手会校验包大小、SHA-256、产品名与版本，备份原程序、偏好和壁纸，再替换当前程序并重启。新程序未通过启动检查时会尝试回退。若所在目录不可写或网络受限，可从上方链接手动升级。
 
 ## 第一次使用
 

@@ -58,7 +58,7 @@
         <Button Classes="yoling ghost compact row" x:Name="SettingsButton" AutomationProperties.Name="偏好设置与关于">
           <StackPanel Orientation="Horizontal" Spacing="8">
             <ui:Icon Kind="Gear" Size="18" Stroke="{DynamicResource Text.Secondary}"/>
-            <TextBlock Text="偏好设置与关于"/>
+            <TextBlock x:Name="SettingsLabel" Text="偏好设置与关于"/>
           </StackPanel>
         </Button>
         <Button Grid.Column="1" Classes="yoling ghost compact row" x:Name="ExitButton" AutomationProperties.Name="退出设备助手">

@@ -1,4 +1,4 @@
-# 设备助手 3.1.0 · YolingOS 2.0
+# 设备助手 3.2.0 · YolingOS 2.0
 
 目标框架为 `net10.0-windows10.0.19041.0`，发布架构为 Windows x64。使用现有自启键 `DeviceBuddy`、单实例互斥量和 `%APPDATA%\BthBuddy\settings.ini`。首次使用默认深色，完成偏好设置才启动监听。已有用户沿用自动扫描偏好。再次运行会通过当前会话的事件通知已有实例显示设备列表。
 
@@ -11,6 +11,13 @@
 - 编辑数据在 `%LOCALAPPDATA%\BthBuddy\Wallpapers`。配置文件 `settings.json` 使用相对文件名和字符串枚举，原子替换。用户选择的图片副本保存在 `Images`。新电脑无配置时默认暂停。仅在有 `Images\Light.png` 和 `Images\Dark.jpg` 时提供「恢复雪山」。两个发布版和源码包均不携带个人图片。
 - 不要让旧的独立壁纸工具与设备助手同时切换桌面。如需关闭集成功能，可在「切换方式」选择「暂停切换」再保存。
 
+## 更新与验证
+
+- `GitHubUpdates` 仅查询 `ctxQ/DeviceBuddy` 的最新正式版。发布标签使用 `v主.次.修订`，便携 ZIP 需位于该标签下，文件名使用 `DeviceBuddy-版本号-win-x64-portable.zip`，并提供 GitHub 的 SHA-256 资产摘要。仅接受根目录唯一的「设备助手.exe」。摘要用于发现下载错误，不能替代发布者签名。
+- `UpdateService` 负责后台检查、手动检查、取消及下载进度。自动检查默认开启，首次设置完成后生效。仅单文件发行版可一键更新。更新期间其他文件保持原样，随附文档以新版发布页为准。
+- `UpdateInstaller` 使用旧程序的备份副本等待主进程正常退出。重新检查两个文件的摘要，再在原目录原子替换主程序。新版初始化托盘后必须确认启动成功，否则尝试回退。后续版本须保留 `--updated` 确认协议。用户备份位于 `%LOCALAPPDATA%\BthBuddy\Backups`。
+- `BthBuddy.Checks` 默认用模拟响应验证版本、下载、校验、取消和回退。`--github` 只读查询线上正式版。`--verify-update-package <ZIP 路径>` 用成品包和同目录的校验文件验证更新器。发布工作流会执行这项检查。
+
 ## 构建和发布
 
 在含 `BthBuddy` 和 `BthBuddy.Checks` 的父目录运行。需要 .NET 10 SDK 及 Windows 桌面目标包。首次构建需从 NuGet 还原缺少的 Avalonia 和微软依赖。YolingOS.Avalonia 和 YolingOS.Core 的正式 2.0.0 本地包在 `BthBuddy/packages`，无需单独安装 UI 库。
@@ -21,7 +28,7 @@ dotnet publish .\BthBuddy -c Release -r win-x64 --self-contained false -o .\rele
 dotnet publish .\BthBuddy -c Release -r win-x64 --self-contained true -o .\release\便携版
 ~~~
 
-本机版要求 .NET 10 Desktop Runtime x64。便携版包括 .NET 运行时。公开分发请从项目根目录运行 `pwsh -File .\packaging\build.ps1`，将程序、隐私说明、使用说明和第三方声明一起打包。在现有安装上更新前，请先从托盘退出正在运行的实例，保留原程序副本。不要同时运行两个版本。
+本机版要求 .NET 10 Desktop Runtime x64。便携版包括 .NET 运行时。公开分发请从项目根目录运行 `pwsh -File .\packaging\build.ps1`，将程序、隐私说明、使用说明和第三方声明一起打包。手动更新前，请先从托盘退出正在运行的实例，保留原程序副本。不要同时运行两个版本。
 
 ## 设计系统接入
 

@@ -7,7 +7,7 @@
     <AssemblyName>设备助手</AssemblyName>
     <RootNamespace>BthBuddy</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>3.1.0</Version>
+    <Version>3.2.0</Version>
     <RepositoryUrl>https://github.com/ctxQ/DeviceBuddy</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>

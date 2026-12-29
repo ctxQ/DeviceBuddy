@@ -9,7 +9,8 @@ namespace BthBuddy;
 internal partial class PreferencesWindow : Window
 {
     private const string Home = "https://github.com/ctxQ/DeviceBuddy";
-    internal PreferencesWindow(Settings settings, Action<Settings> saved, string configPath = null)
+    internal PreferencesWindow(Settings settings, Action<Settings> saved, string configPath = null,
+        UpdateService updates = null, Func<string> blocked = null)
     {
         InitializeComponent();
         if (Screens.Primary is { } screen)
@@ -23,7 +24,9 @@ internal partial class PreferencesWindow : Window
         VersionText.Text = "v" + typeof(Program).Assembly.GetName().Version.ToString(3);
         Intro.Text = first
             ? "开始后，设备助手会在系统托盘运行。双击图标查看设备，右击可更换壁纸、调整设置或退出。首次使用默认关闭开机启动和壁纸切换。"
-            : "双击托盘图标查看设备，右击可更换壁纸或退出。关闭通知后，设备列表仍会更新。";
+            : "双击托盘图标查看设备，右击可更换壁纸或退出。关闭通知不影响设备列表。";
+        AutoUpdate.IsChecked = settings.AutoUpdate;
+        UpdateRow.IsVisible = !first;
         AutoScan.IsChecked = settings.AutoScan;
         NotifyNew.IsChecked = settings.NotifyNew;
         NotifyConnected.IsChecked = settings.NotifyConnected;
@@ -36,6 +39,7 @@ internal partial class PreferencesWindow : Window
         Apply.Click += (_, _) =>
         {
             var edited = settings.Copy();
+            edited.AutoUpdate = AutoUpdate.IsChecked == true;
             edited.AutoScan = AutoScan.IsChecked == true;
             edited.NotifyNew = NotifyNew.IsChecked == true;
             edited.NotifyConnected = NotifyConnected.IsChecked == true;
@@ -49,7 +53,39 @@ internal partial class PreferencesWindow : Window
             saved(edited);
             Close();
         };
-        Updates.Click += (_, _) => Open(Home + "/releases/latest");
+        if (updates != null)
+        {
+            string Blocked() => AutoUpdate.IsChecked != settings.AutoUpdate || AutoScan.IsChecked != settings.AutoScan ||
+                NotifyNew.IsChecked != settings.NotifyNew || NotifyConnected.IsChecked != settings.NotifyConnected ||
+                NotifyUsb.IsChecked != settings.NotifyUsb || Summary.IsChecked != settings.Summary
+                ? "请先保存偏好设置或撤销更改，再更新。" : blocked?.Invoke();
+            void Refresh()
+            {
+                UpdateStatus.Text = updates.Status;
+                Updates.Content = updates.ActionText;
+                Updates.Classes.Set("primary", updates.Available != null && !updates.Busy);
+                Updates.IsEnabled = !updates.Restarting;
+                DeviceOptions.IsEnabled = AutoUpdate.IsEnabled = Apply.IsEnabled = Cancel.IsEnabled = !updates.Installing;
+            }
+            updates.Changed += Refresh;
+            Refresh();
+            Updates.Click += async (_, _) =>
+            {
+                if (updates.Busy) updates.Cancel();
+                else await updates.RunAsync(false, Blocked);
+            };
+            Closing += (_, e) =>
+            {
+                if (updates.Installing && !updates.Restarting)
+                {
+                    e.Cancel = true;
+                    updates.Cancel();
+                }
+                else if (updates.Restarting && e.CloseReason == WindowCloseReason.WindowClosing) e.Cancel = true;
+            };
+            Closed += (_, _) => updates.Changed -= Refresh;
+        }
+        Releases.Click += (_, _) => Open(Home + "/releases/latest");
         Help.Click += (_, _) => Open(Home + "#readme");
         Logs.Click += (_, _) => Open(DiagnosticLog.Folder);
     }

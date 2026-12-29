@@ -53,6 +53,8 @@ namespace BthBuddy
     {
         private Settings _settings;
         private PreferencesWindow _preferences;
+        private readonly UpdateService _updates = new();
+        private bool _pairing;
         private readonly BluetoothWatcher _watcher;
         private readonly UsbWatcher _usb;
         private readonly Dispatcher _dispatcher;
@@ -99,6 +101,13 @@ namespace BthBuddy
             _usb.Changed += OnUsbChanged;
 
             BuildTray();
+            _updates.Found += version =>
+            {
+                if (_preferences == null)
+                    NoticeIsland.Desktop.Show($"设备助手 {version} 可用，右击托盘图标即可查看更新。", ToastKind.Info, 9000);
+            };
+            _updates.Changed += RefreshUpdateLabel;
+            _updates.Schedule(_settings.AutoUpdate);
 
             _wallpapers = new WallpaperService(new WallpaperStore(WallpaperStore.DefaultFolder), new WindowsColors(), _desktop);
             _wallpapers.Changed += state =>
@@ -204,11 +213,18 @@ namespace BthBuddy
                     else DeviceApp.Quit();
                 };
             }
+            RefreshUpdateLabel();
             _popup.Panel.AutoScan.IsChecked = _settings.AutoScan;
             _popup.Panel.AutoStart.IsChecked = Startup.IsEnabled();
             _popup.Panel.WallpaperSummary.Text = _wallpapers.State.TrayText;
             RefreshTray();
             _popup.Open();
+        }
+
+        private void RefreshUpdateLabel()
+        {
+            if (_popup != null)
+                _popup.Panel.SettingsLabel.Text = _updates.Available == null ? "偏好设置与关于" : "设置 · 有新版本";
         }
 
         internal void ShowPreferences()
@@ -219,7 +235,9 @@ namespace BthBuddy
                 {
                     _settings = updated;
                     _watcher.AutoScan = updated.AutoScan;
-                });
+                    _updates.Schedule(updated.AutoUpdate);
+                }, updates: _updates, blocked: () => _wallpaperWindow != null ? "请先保存或关闭壁纸设置，再更新。" :
+                    _pairing ? "请先完成蓝牙配对，再更新。" : null);
                 _preferences.Closed += (_, _) => { _preferences = null; };
                 _preferences.Show();
             }
@@ -230,6 +248,7 @@ namespace BthBuddy
 
         internal void ShowWallpaper()
         {
+            if (_updates.Installing) { ShowPreferences(); return; }
             if (_wallpaperWindow == null)
             {
                 _wallpaperWindow = new WallpaperWindow(_wallpapers.State, _wallpapers.Store.SnowPeak(),
@@ -473,7 +492,11 @@ namespace BthBuddy
             }
 
             string error;
-            bool ok = BluetoothApi.Pair(ownerHwnd, device, out error);
+            if (_updates.Installing) return "正在更新，请稍后配对。";
+            bool ok;
+            _pairing = true;
+            try { ok = BluetoothApi.Pair(ownerHwnd, device, out error); }
+            finally { _pairing = false; }
 
             if (ok)
             {
@@ -491,6 +514,7 @@ namespace BthBuddy
         public void Dispose()
         {
             _disposed = true;
+            _updates.Dispose();
             _wallpapers.Dispose();
             try
             {

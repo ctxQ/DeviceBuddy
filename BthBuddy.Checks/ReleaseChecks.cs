@@ -25,6 +25,7 @@ internal static partial class Checks
         edit.Show();
         Pump();
         edit.AutoScan.IsChecked = true;
+        edit.AutoUpdate.IsChecked = false;
         edit.NotifyUsb.IsChecked = false;
         edit.NotifyConnected.IsChecked = false;
         edit.NotifyNew.IsChecked = false;
@@ -33,16 +34,19 @@ internal static partial class Checks
         var saved = Settings.Load(config);
         Check(result != null && !result.FirstRun && !saved.FirstRun && saved.Summary && saved.AutoScan &&
               !saved.NotifyUsb && !saved.NotifyConnected && !saved.NotifyNew, "all notification preferences persist");
+        Check(!saved.AutoUpdate && defaults.AutoUpdate, "automatic checks can be disabled");
         var options = new PreferencesWindow(saved, _ => throw new Exception("Unexpected commit"), config);
         options.Show();
         Pump();
         Check(options.Apply.Content is "保存设置", "returning user");
+        Check(options.UpdateRow.IsVisible && options.AutoUpdate.IsChecked == false, "manual updates remain available");
+        foreach (var scale in Scales) Save((Avalonia.Controls.Control)options.Content, scale, $"{theme}-preferences-{scale * 100}");
         options.NotifyUsb.IsChecked = true;
         Click(options.Cancel);
         Check(!Settings.Load(config).NotifyUsb, "cancel preserves preferences");
         File.WriteAllText(config, "autoscan=True\ntheme=Light\n");
         var legacy = Settings.Load(config);
-        Check(!legacy.FirstRun && legacy.AutoScan && legacy.Theme == ThemeKind.Light && legacy.Summary,
+        Check(!legacy.FirstRun && legacy.AutoScan && legacy.Theme == ThemeKind.Light && legacy.Summary && legacy.AutoUpdate,
             "legacy preferences preserved");
         File.WriteAllText(config, "unknown=1\ntheme=999\nautoscan=garbled");
         Check(Settings.Load(config).FirstRun && !Settings.Load(config).AutoScan, "invalid config safe defaults");

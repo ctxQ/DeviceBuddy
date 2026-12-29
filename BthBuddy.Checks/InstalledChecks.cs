@@ -83,6 +83,48 @@ internal static class InstalledChecks
         }
     }
 
+    internal static int Updates(string filename)
+    {
+        var path = CheckedPath(filename);
+        using var running = Process.GetProcessesByName("设备助手").Single(p =>
+            string.Equals(p.MainModule?.FileName, path, StringComparison.OrdinalIgnoreCase));
+        var target = new AndCondition(new PropertyCondition(AutomationElement.ProcessIdProperty, running.Id),
+            new PropertyCondition(AutomationElement.NameProperty, "偏好设置与关于 · 设备助手"));
+        AutomationElement Window() => AutomationElement.RootElement.FindFirst(TreeScope.Children, target);
+        AutomationElement Named(string name) => Window()?.FindFirst(TreeScope.Descendants,
+            new PropertyCondition(AutomationElement.NameProperty, name));
+        if (Window() != null) throw new InvalidOperationException("Preferences already open.");
+        using var duplicate = Process.Start(new ProcessStartInfo(path, "--settings")
+            { UseShellExecute = false, WindowStyle = ProcessWindowStyle.Hidden });
+        if (!duplicate.WaitForExit(9000) || duplicate.ExitCode != 0) throw new InvalidOperationException();
+        try
+        {
+            var clock = Stopwatch.StartNew();
+            bool clicked = false;
+            while (clock.ElapsedMilliseconds < 65000)
+            {
+                Thread.Sleep(250);
+                if (Named("自动检查更新") == null) continue;
+                if (Named("已是最新版本。") != null || Named("一键更新") != null)
+                {
+                    Console.WriteLine($"PASS  GitHub update UI. Manual={clicked}, available={Named("一键更新") != null}");
+                    return 0;
+                }
+                if (Named("检查更新") is { } check)
+                {
+                    if (clicked) break;
+                    ((InvokePattern)check.GetCurrentPattern(InvokePattern.Pattern)).Invoke();
+                    clicked = true;
+                }
+            }
+            throw new InvalidOperationException("Update UI did not confirm a release.");
+        }
+        finally
+        {
+            if (Window() is { } window) ((WindowPattern)window.GetCurrentPattern(WindowPattern.Pattern)).Close();
+        }
+    }
+
     internal static int Wallpaper(string filename)
     {
         var path = CheckedPath(filename);

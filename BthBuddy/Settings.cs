@@ -10,6 +10,7 @@ internal sealed class Settings
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "BthBuddy", "settings.ini");
 
     internal bool AutoScan;
+    internal bool AutoUpdate = true;
     internal ThemeKind Theme = ThemeKind.Dark;
     internal bool NotifyNew = true;
     internal bool NotifyConnected = true;
@@ -41,6 +42,7 @@ internal sealed class Settings
                     case "notifynew": settings.NotifyNew = enabled; break;
                     case "notifyconnected": settings.NotifyConnected = enabled; break;
                     case "notifyusb": settings.NotifyUsb = enabled; break;
+                    case "autoupdate": settings.AutoUpdate = enabled; break;
                     case "summary": settings.Summary = enabled; break;
                 }
             }
@@ -63,7 +65,7 @@ internal sealed class Settings
             File.WriteAllLines(temp, new[] {
                 "configured=True", "autoscan=" + AutoScan, "theme=" + Theme,
                 "notifynew=" + NotifyNew, "notifyconnected=" + NotifyConnected,
-                "notifyusb=" + NotifyUsb, "summary=" + Summary
+                "notifyusb=" + NotifyUsb, "summary=" + Summary, "autoupdate=" + AutoUpdate
             });
             File.Move(temp, path, overwrite: true);
             FirstRun = false;

@@ -19,6 +19,11 @@ namespace BthBuddy
         [STAThread]
         private static void Main(string[] args)
         {
+            if (args is ["--apply-update"])
+            {
+                UpdateInstaller.RunHelper();
+                return;
+            }
             // 在 Avalonia 和 NotifyIcon 创建第一个窗口前统一启用每显示器 DPI。
             System.Windows.Forms.Application.SetHighDpiMode(System.Windows.Forms.HighDpiMode.PerMonitorV2);
 #if DEBUG
@@ -87,6 +92,7 @@ namespace BthBuddy
                     void Begin(Settings choices)
                     {
                         host = new AppHost(Dispatcher.UIThread, choices);
+                        Dispatcher.UIThread.Post(() => UpdateInstaller.Confirm(args));
                         if (wallpaper) Dispatcher.UIThread.Post(host.ShowWallpaper);
                         else if (preferences && welcome == null) Dispatcher.UIThread.Post(host.ShowPreferences);
                         else if (welcome != null) Dispatcher.UIThread.Post(host.ShowOverview);

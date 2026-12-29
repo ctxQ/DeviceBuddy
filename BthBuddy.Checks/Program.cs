@@ -22,6 +22,9 @@ internal static partial class Checks
     {
         try
         {
+            if (args is ["--verify-update-package", var zip]) return CheckUpdatePackage(zip);
+            if (args is ["--github"]) return CheckRelease();
+            if (args is ["--installed-updates", var installed]) return InstalledChecks.Updates(installed);
             if (args is ["--installed", var path]) return InstalledChecks.Run(path);
             if (args is ["--installed-wallpaper", var exe]) return InstalledChecks.Wallpaper(exe);
             if (args is ["--preview-package", var package]) return InstalledChecks.Preview(package);
@@ -68,6 +71,7 @@ internal static partial class Checks
                 ReviewPreferences(theme);
                 VerifyDensities(app);
             }
+            VerifyUpdates();
             VerifyUsbEvents();
             VerifyBluetoothRetry();
             VerifyWallpaperFiles();
