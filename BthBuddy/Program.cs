@@ -19,6 +19,9 @@ namespace BthBuddy
         [STAThread]
         private static void Main(string[] args)
         {
+            // A restoration helper never opens the tray, starts scans or joins
+            // the main DeviceBuddy instance.
+            if (args is ["--pad-recovery", ..] && DeviceBuddy.Touchpad.TouchpadService.HandleRecovery(args)) return;
             if (args is ["--apply-update"])
             {
                 UpdateInstaller.RunHelper();
@@ -70,6 +73,10 @@ namespace BthBuddy
             bool preferences = args?.Any(a => a.Equals("--settings", StringComparison.OrdinalIgnoreCase)) == true;
             using var editPreferences = new System.Threading.EventWaitHandle(false, System.Threading.EventResetMode.AutoReset,
                 @"Local\DeviceBuddy_Preferences");
+            bool touchpad = args?.Contains("--touchpad", StringComparer.OrdinalIgnoreCase) == true;
+            bool startRemote = args?.Contains("--touchpad-on", StringComparer.OrdinalIgnoreCase) == true;
+            using var editTouchpad = new System.Threading.EventWaitHandle(false, System.Threading.EventResetMode.AutoReset,
+                @"Local\DeviceBuddy_Touchpad");
             // 已启动的旧版使用全局互斥量。仅在本会话也有旧版事件时提示，避免干扰其他登录用户。
             if (!newSession && System.Threading.Mutex.TryOpenExisting(@"Global\DeviceBuddy_SingleInstance", out var legacy))
             {
@@ -81,7 +88,8 @@ namespace BthBuddy
             using (var mutex = new System.Threading.Mutex(true, @"Local\DeviceBuddy_SingleInstance", out bool created))
             {
                 // 用户再次双击程序时让托盘实例展示列表，保持扫描线程与通知队列唯一。
-                if (!created) { (wallpaper ? editWallpaper : preferences ? editPreferences : show).Set(); return; }
+                if (!created) { (wallpaper ? editWallpaper : preferences ? editPreferences :
+                    touchpad || startRemote ? editTouchpad : show).Set(); return; }
 
                 DeviceApp.Start(app =>
                 {
@@ -93,7 +101,10 @@ namespace BthBuddy
                     {
                         host = new AppHost(Dispatcher.UIThread, choices);
                         Dispatcher.UIThread.Post(() => UpdateInstaller.Confirm(args));
+                        if (choices.TouchpadOnStart || (startRemote && welcome == null))
+                            Dispatcher.UIThread.Post(host.EnableTouchpad);
                         if (wallpaper) Dispatcher.UIThread.Post(host.ShowWallpaper);
+                        else if (touchpad) Dispatcher.UIThread.Post(host.ShowTouchpad);
                         else if (preferences && welcome == null) Dispatcher.UIThread.Post(host.ShowPreferences);
                         else if (welcome != null) Dispatcher.UIThread.Post(host.ShowOverview);
                     }
@@ -112,11 +123,13 @@ namespace BthBuddy
                     var listener = Listen(show, h => h.ShowOverview());
                     var editor = Listen(editWallpaper, h => h.ShowWallpaper());
                     var options = Listen(editPreferences, h => h.ShowPreferences());
+                    var gestures = Listen(editTouchpad, h => h.ShowTouchpad());
                     app.Exit += (_, _) =>
                     {
                         listener.Unregister(null);
                         editor.Unregister(null);
                         options.Unregister(null);
+                        gestures.Unregister(null);
                         host?.Dispose();
                     };
                     if (settings.FirstRun)

@@ -7,6 +7,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.Media;
+using DeviceBuddy.Touchpad;
 using Forms = System.Windows.Forms;
 
 namespace BthBuddy;
@@ -23,9 +24,27 @@ internal partial class TrayPanel : Border
             ThemeChanged?.Invoke(YolingOS.Avalonia.Theme.CurrentKind());
         };
         UpdateThemeLabel();
+        UpdateTouchpad(TouchpadState.Off);
     }
 
     internal event Action<ThemeKind> ThemeChanged;
+
+    internal void UpdateTouchpad(TouchpadState state)
+    {
+        bool active = state is TouchpadState.Remote or TouchpadState.Trial;
+        TouchpadToggle.IsChecked = active;
+        TouchpadToggle.IsEnabled = state != TouchpadState.Starting;
+        TouchpadSummary.Text = state switch
+        {
+            TouchpadState.Starting => "启动中",
+            TouchpadState.Remote => "已开启",
+            TouchpadState.Trial => "试触中",
+            TouchpadState.Preview => "预览中",
+            _ => "光轨面板"
+        };
+        ToolTip.SetTip(TouchpadToggle, active ? "停止并恢复触摸板 · Ctrl+Alt+F10" :
+            "需连接外接鼠标。开启后可调节音量、控制播放和截图。");
+    }
 
     private void UpdateThemeLabel()
     {

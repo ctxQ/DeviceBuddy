@@ -44,6 +44,21 @@
             <ToggleSwitch Grid.Column="2" Classes="yoling" x:Name="AutoStart" AutomationProperties.Name="开机自动启动"
                           OnContent="{x:Null}" OffContent="{x:Null}" MinWidth="0" HorizontalAlignment="Right"/>
           </Grid>
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,0,8,0">
+            <Button x:Name="TouchpadButton" Classes="yoling ghost row" AutomationProperties.Name="打开触摸板遥控面板"
+                    ToolTip.Tip="查看触点光轨，试用音量和截图手势">
+              <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
+                <Path Width="18" Height="18" VerticalAlignment="Center" StrokeThickness="1.55"
+                      Stroke="{DynamicResource Text.Secondary}"
+                      Data="M3,2.8 H15 Q17,2.8 17,4.8 V13.2 Q17,15.2 15,15.2 H3 Q1,15.2 1,13.2 V4.8 Q1,2.8 3,2.8 Z M1,11.5 H17 M9,11.5 V15.2"/>
+                <TextBlock Grid.Column="1" Text="触摸板遥控" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="2" x:Name="TouchpadSummary" Text="光轨面板" Classes="caption" VerticalAlignment="Center"/>
+                <ui:Icon Grid.Column="3" Kind="ChevronRight" Size="16" Stroke="{DynamicResource Text.Secondary}"/>
+              </Grid>
+            </Button>
+            <ToggleSwitch Grid.Column="1" Classes="yoling" x:Name="TouchpadToggle" AutomationProperties.Name="触摸板后台遥控"
+                          OnContent="{x:Null}" OffContent="{x:Null}" MinWidth="0" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+          </Grid>
           <Button Classes="yoling ghost row" x:Name="WallpaperButton" AutomationProperties.Name="壁纸设置">
             <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
               <ui:Icon Kind="Monitor" Size="18" Stroke="{DynamicResource Text.Secondary}"/>

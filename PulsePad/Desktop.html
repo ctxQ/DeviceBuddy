@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<style>/*PAD_CSS*/</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M6 4.6a1.2 1.2 0 0 1 1.8-1l13 7.4a1.15 1.15 0 0 1 0 2l-13 7.4a1.2 1.2 0 0 1-1.8-1Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16" rx="1.4" fill="currentColor" stroke="none"/><rect x="14" y="4" width="5" height="16" rx="1.4" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2.5" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="next" viewBox="0 0 24 24"><path d="M5 5.5q0-2 1.7-.9l9.8 6.4q1.25 1 0 2l-9.8 6.4Q5 20.5 5 18.5Z" fill="currentColor" stroke="none"/><path d="M19 5v14" stroke-width="2.5"/></symbol>
+    <symbol id="volume" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9a4.6 4.6 0 0 1 0 6m3-9a9 9 0 0 1 0 12"/></symbol>
+    <symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6"/></symbol>
+    <symbol id="controls" viewBox="0 0 24 24"><path d="M3 7h10m5 0h3M3 17h3m5 0h10"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></symbol>
+    <symbol id="focus" viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4M8 20H4v-4m12 4h4v-4"/></symbol>
+    <symbol id="unfocus" viewBox="0 0 24 24"><path d="M4 8h4V4m12 4h-4V4M4 16h4v4m12-4h-4v4"/></symbol>
+    <symbol id="pad" viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="3"/><path d="M2 15h20m-10 0v4"/></symbol>
+    <symbol id="tray" viewBox="0 0 24 24"><path d="M3 16v3h18v-3M12 4v10m-4-4 4 4 4-4"/></symbol>
+  </defs>
+</svg>
+<main>
+  <header>
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 44 34" aria-hidden="true">
+        <defs><linearGradient id="stripe"><stop stop-color="#a1bcad"/><stop offset=".47" stop-color="#91acc4"/><stop offset="1" stop-color="#c4a5ad"/></linearGradient></defs>
+        <path d="M2 19c6 0 7-15 13-15 8 0 6 26 14 26 6 0 8-15 13-15" stroke="url(#stripe)" stroke-width="3.2"/>
+        <path d="M3 24c6 0 8-11 12-11 6 0 7 9 13 9s8-13 13-13" stroke="url(#stripe)" opacity=".69" stroke-width="2.2"/>
+      </svg>
+      <h1>旋音</h1><span>PulsePad</span>
+    </div>
+    <div class="actions">
+      <button id="gestures" disabled><svg><use href="#controls"/></svg><span>手势设置</span></button>
+      <button id="demo" title="播放五指光轨示例，不控制媒体"><svg><use href="#play"/></svg><span>五指演示</span></button>
+      <button id="trial" title="空格 · 用触摸板试触，不改变系统音量"><svg><use href="#pad"/></svg><span>独立试触</span></button>
+      <button id="remote" title="启用手势控制真实音量和媒体"><i></i><span>开启后台遥控</span></button>
+    </div>
+  </header>
+  <div class="stage">
+    <section id="surface" aria-label="触摸板实时光轨">
+      <div class="mesh"></div>
+      <canvas id="light" aria-label="点击显示光圈，滑动显示光轨"></canvas>
+      <div class="frame"></div>
+      <button id="focus-view" aria-label="纯净视图" title="纯净视图 · F"><svg><use href="#focus"/></svg></button>
+      <div id="notice" role="status"></div>
+    </section>
+  </div>
+  <footer>
+    <div id="meter">
+      <div id="indicators" aria-hidden="true"></div>
+      <span id="touches">0 / 5 指</span>
+      <span id="pp-status" role="status"></span>
+    </div>
+    <div class="transport">
+      <button id="prev" title="上一首" aria-label="上一首"><svg><use href="#next"/></svg></button>
+      <button id="toggle" title="播放" aria-label="播放"><svg><use href="#play"/></svg></button>
+      <button id="next-btn" title="下一首" aria-label="下一首"><svg><use href="#next"/></svg></button>
+      <div class="sep"></div>
+      <button id="sound" title="静音" aria-label="静音"><svg><use href="#volume"/></svg><span><b id="pp-value">42</b>%</span></button>
+    </div>
+    <div class="end"><span id="size">触摸板</span><button id="settings" title="光轨与媒体" aria-label="光轨与媒体"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.8"/></svg></button></div>
+  </footer>
+</main>
+<dialog id="options" aria-label="光轨与媒体">
+  <div class="row"><h2>光轨与媒体</h2><button id="close" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
+  <div class="row"><label for="duration">光轨渐隐</label><output id="life">1.4 秒</output></div>
+  <input id="duration" type="range" min="0.4" max="4" step="0.1" value="1.4">
+  <div class="row media"><h3 id="pp-title">日落海岸</h3><span id="mode">模拟预览</span></div>
+  <div class="row detail"><span id="artist">演示曲目</span><span id="time"></span></div>
+  <input id="seek" type="range" min="0" max="214" step="1" value="72" aria-label="播放进度">
+  <button id="open-bindings"><span>手势设置与灵敏度</span><span id="capture-state">后台遥控时生效</span></button>
+  <div id="availability"></div>
+</dialog>
+<dialog id="bindings" aria-labelledby="binding-title">
+  <div class="bind-top">
+    <div class="row"><h2 id="binding-title">手势设置</h2><button id="bind-close" aria-label="关闭手势设置"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
+    <div id="bind-info"></div>
+    <div id="finger-tabs" role="group" aria-label="按手指数选择">
+      <button data-group="1">单指</button><button data-group="2">双指</button><button data-group="3">三指</button>
+      <button data-group="4">四指</button><button data-group="5">五指</button><button data-group="6">调节幅度</button>
+    </div>
+  </div>
+  <div id="bind-scroll">
+    <div id="bind-list"></div>
+    <div id="tuning" hidden>
+      <div class="row"><label for="volume-step">单次音量变化</label><output id="volume-label"></output></div>
+      <input id="volume-step" type="range" min="1" max="20" step="1">
+      <div class="row"><label for="seek-step">单次快进 / 快退</label><output id="seek-label"></output></div>
+      <input id="seek-step" type="range" min="1" max="60" step="1">
+      <div class="row"><label for="gain">连续音量灵敏度</label><output id="step"></output></div>
+      <input id="gain" type="range" min="10" max="60" step="5">
+    </div>
+    <div id="bind-hint"></div>
+  </div>
+  <div id="bind-bottom">
+    <div id="bind-message" role="status"></div>
+    <div class="bind-actions"><button id="bind-defaults">全部恢复默认</button>
+      <button id="bind-cancel">取消</button><button id="bind-save">保存设置</button>
+    </div>
+  </div>
+</dialog>
+<script>/*TRAILS_JS*/</script>
+<script>/*CONTROLS_JS*/</script>
+</body>
+</html>

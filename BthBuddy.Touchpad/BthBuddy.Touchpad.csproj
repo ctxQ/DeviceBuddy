@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>PulsePad</RootNamespace>
+    <AssemblyName>DeviceBuddy.Touchpad</AssemblyName>
+  </PropertyGroup>
+  <!-- Share the tested controller, renderer and gesture code. DeviceBuddy owns
+       the process, the application lifetime, and the only notification icon. -->
+  <ItemGroup>
+    <Using Remove="System.Drawing;System.Windows.Forms" />
+    <InternalsVisibleTo Include="BthBuddy.Checks" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2792.45" />
+    <Compile Include="../PulsePad/*.cs" Exclude="../PulsePad/App.xaml.cs" Link="%(Filename)%(Extension)" />
+    <Page Include="../PulsePad/MainWindow.xaml;../PulsePad/ShotFeedback.xaml" Link="%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../PulsePad/Desktop.html;../PulsePad/Pad.css;../PulsePad/Trails.js;../PulsePad/Controls.js;../PulsePad/pulse.ico"
+                      LogicalName="PulsePad.%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

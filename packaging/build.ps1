@@ -16,7 +16,7 @@ try {
     New-Item -ItemType Directory -Path $stage -Force | Out-Null
     $options = @()
     if ($Offline) { $options += @('--source', "$root/BthBuddy/packages", '-p:NuGetAudit=false') }
-    dotnet publish BthBuddy -c Release -r win-x64 --self-contained true -o $publish -p:UseSharedCompilation=false @options
+    dotnet publish BthBuddy -c Release -r win-x64 --self-contained true -o $publish -p:UseSharedCompilation=false -m:1 @options
     if ($LASTEXITCODE) { throw "Publish failed ($LASTEXITCODE)" }
     $app = Join-Path $publish '设备助手.exe'
     if ((Get-Item -LiteralPath $app).VersionInfo.ProductVersion -ne $version) { throw 'Version mismatch.' }
@@ -37,7 +37,8 @@ try {
     $notices = Join-Path $stage 'THIRD-PARTY-NOTICES.txt'
     Copy-Item -LiteralPath 'THIRD-PARTY-NOTICES.md' -Destination $notices -Force
     foreach ($name in @('Microsoft.NETCore.App.Runtime.win-x64', 'Microsoft.WindowsDesktop.App.Runtime.win-x64',
-            'SkiaSharp.NativeAssets.Win32', 'HarfBuzzSharp.NativeAssets.Win32', 'Avalonia.Angle.Windows.Natives')) {
+            'SkiaSharp.NativeAssets.Win32', 'HarfBuzzSharp.NativeAssets.Win32', 'Avalonia.Angle.Windows.Natives',
+            'Microsoft.Web.WebView2')) {
         $pkg = $packages[$name]
         if (!$pkg) { throw "Missing version for $name" }
         $paths = foreach ($cache in $assets.packageFolders.Keys) {

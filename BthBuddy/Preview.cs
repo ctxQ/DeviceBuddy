@@ -4,6 +4,7 @@ using System.Linq;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Threading;
+using DeviceBuddy.Touchpad;
 using YolingOS.Avalonia;
 
 namespace BthBuddy;
@@ -47,6 +48,13 @@ internal static class Preview
         var notices = new DeviceNotices(queue, Battery);
         var devices = Bluetooth();
         var ports = Ports();
+        TouchpadService pad = null;
+        void OpenPad()
+        {
+            pad ??= new TouchpadService(previewOnly: true);
+            pad.Show();
+        }
+        app.Exit += (_,_) => pad?.Dispose();
         void OpenOverview() => notices.ShowOverview(devices, ports, OpenOverview);
         void Pairing() => notices.ShowNewDevice(Device("Bluetooth Mouse M557", DeviceKind.Mouse, 6), (_, _) => null);
         void Wallpaper()
@@ -62,7 +70,7 @@ internal static class Preview
         var cleanup = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
         cleanup.Tick += (_, _) =>
         {
-            if (queue.Count == 0 && !app.Windows.Cast<Window>().Any(w => w.IsVisible))
+            if (queue.Count == 0 && (pad == null || pad.State == TouchpadState.Off) && !app.Windows.Cast<Window>().Any(w => w.IsVisible))
             {
                 cleanup.Stop();
                 app.Shutdown();
@@ -77,12 +85,16 @@ internal static class Preview
                     popup.Panel.Update(2, 5, 1, false, true);
                     popup.Panel.AutoScan.IsChecked = true;
                     popup.Panel.WallpaperSummary.Text = "跟随系统";
+                    popup.Panel.TouchpadButton.Click += (_,_) => { popup.Hide(); OpenPad(); };
+                    popup.Panel.TouchpadToggle.Click += (_,_) =>
+                        popup.Panel.UpdateTouchpad(popup.Panel.TouchpadToggle.IsChecked==true ? TouchpadState.Remote : TouchpadState.Off);
                     popup.Panel.WallpaperButton.Click += (_, _) => { popup.Hide(); Wallpaper(); };
                     popup.Panel.ListButton.Click += (_, _) => { popup.Hide(); OpenOverview(); };
                     popup.Panel.ScanButton.Click += (_, _) => { popup.Hide(); OpenOverview(); };
                     popup.Panel.ExitButton.Click += (_, _) => app.Shutdown();
                     popup.Open();
                     break;
+                case "touchpad": OpenPad(); break;
                 case "wallpaper": Wallpaper(); break;
                 case "usb": notices.ShowUsbDevice(ports[0]); break;
                 case "paired": notices.ShowDeviceState(devices[2], false, (_, _) => null); break;

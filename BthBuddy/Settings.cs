@@ -11,6 +11,8 @@ internal sealed class Settings
 
     internal bool AutoScan;
     internal bool AutoUpdate = true;
+    internal bool PreferDownloadMirror = true;
+    internal bool TouchpadOnStart;
     internal ThemeKind Theme = ThemeKind.Dark;
     internal bool NotifyNew = true;
     internal bool NotifyConnected = true;
@@ -43,6 +45,8 @@ internal sealed class Settings
                     case "notifyconnected": settings.NotifyConnected = enabled; break;
                     case "notifyusb": settings.NotifyUsb = enabled; break;
                     case "autoupdate": settings.AutoUpdate = enabled; break;
+                    case "preferdownloadmirror": settings.PreferDownloadMirror = enabled; break;
+                    case "touchpadonstart": settings.TouchpadOnStart = enabled; break;
                     case "summary": settings.Summary = enabled; break;
                 }
             }
@@ -65,7 +69,8 @@ internal sealed class Settings
             File.WriteAllLines(temp, new[] {
                 "configured=True", "autoscan=" + AutoScan, "theme=" + Theme,
                 "notifynew=" + NotifyNew, "notifyconnected=" + NotifyConnected,
-                "notifyusb=" + NotifyUsb, "summary=" + Summary, "autoupdate=" + AutoUpdate
+                "notifyusb=" + NotifyUsb, "summary=" + Summary, "autoupdate=" + AutoUpdate,
+                "touchpadonstart=" + TouchpadOnStart, "preferdownloadmirror=" + PreferDownloadMirror
             });
             File.Move(temp, path, overwrite: true);
             FirstRun = false;

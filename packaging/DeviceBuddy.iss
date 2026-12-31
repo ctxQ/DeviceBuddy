@@ -46,6 +46,7 @@ Source: "..\release\{#AppVersion}\portable\THIRD-PARTY-NOTICES.txt"; DestDir: "{
 [Icons]
 Name: "{group}\设备助手"; Filename: "{app}\{#AppExe}"
 Name: "{group}\壁纸设置"; Filename: "{app}\{#AppExe}"; Parameters: "--wallpaper"
+Name: "{group}\触摸板遥控"; Filename: "{app}\{#AppExe}"; Parameters: "--touchpad"
 Name: "{group}\偏好设置"; Filename: "{app}\{#AppExe}"; Parameters: "--settings"
 Name: "{autodesktop}\设备助手"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon
 

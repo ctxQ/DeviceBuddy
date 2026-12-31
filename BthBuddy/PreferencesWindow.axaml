@@ -24,6 +24,16 @@
               <ToggleSwitch Grid.Column="2" x:Name="AutoUpdate" Classes="yoling" AutomationProperties.Name="自动检查更新"
                             VerticalAlignment="Center" MinWidth="0" OnContent="{x:Null}" OffContent="{x:Null}"/>
             </Grid>
+            <Border Height="1" Background="{DynamicResource Divider}"/>
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+              <ui:Icon Kind="ArrowDownCircle" Stroke="{DynamicResource Text.Secondary}" Size="20" VerticalAlignment="Center"/>
+              <StackPanel Grid.Column="1" Spacing="4">
+                <TextBlock Text="国内下载加速" FontWeight="SemiBold"/>
+                <TextBlock Text="优先通过 GH-Proxy 下载，失败时切回 GitHub。&#10;版本和校验值始终来自 GitHub。" Classes="caption" TextWrapping="Wrap"/>
+              </StackPanel>
+              <ToggleSwitch Grid.Column="2" x:Name="PreferDownloadMirror" Classes="yoling" AutomationProperties.Name="国内下载加速"
+                            VerticalAlignment="Center" MinWidth="0" OnContent="{x:Null}" OffContent="{x:Null}"/>
+            </Grid>
             <Grid x:Name="UpdateRow" ColumnDefinitions="*,Auto" ColumnSpacing="12">
               <TextBlock x:Name="UpdateStatus" Grid.Column="0" TextWrapping="Wrap" LineHeight="20" Classes="caption"
                          VerticalAlignment="Center" Text="仅在你点击更新后下载，保留设置和壁纸。"/>
@@ -84,10 +94,21 @@
             </Grid>
           </StackPanel>
         </ui:GlassBorder>
+        <ui:GlassBorder Padding="16" CornerRadius="16">
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+            <ui:Icon Kind="Activity" Stroke="{DynamicResource Text.Secondary}" Size="20" VerticalAlignment="Center"/>
+            <StackPanel Grid.Column="1" Spacing="4">
+              <TextBlock Text="启动时开启触摸板遥控" FontWeight="SemiBold" TextWrapping="Wrap"/>
+              <TextBlock Text="需连接外接鼠标。触摸板用于媒体和截图手势，按 Ctrl+Alt+F10 可恢复光标操作。" Classes="caption" TextWrapping="Wrap"/>
+            </StackPanel>
+            <ToggleSwitch Grid.Column="2" x:Name="TouchpadOnStart" Classes="yoling" AutomationProperties.Name="启动时开启触摸板遥控"
+                          VerticalAlignment="Center" MinWidth="0" OnContent="{x:Null}" OffContent="{x:Null}"/>
+          </Grid>
+        </ui:GlassBorder>
         <StackPanel Spacing="8">
           <TextBlock Text="本地数据与隐私" Classes="section"/>
           <TextBlock TextWrapping="Wrap" Classes="caption" LineHeight="20"
-                     Text="运行时读取蓝牙设备和 USB 串口状态。偏好、已选壁纸副本和错误日志仅存本机。设备助手不会上传设备信息，也不会自动配对。更新检查可随时关闭。"/>
+                     Text="读取蓝牙和 USB 串口状态，不自动配对。触摸板遥控按需开启，截图只写入剪贴板。偏好、壁纸副本和日志均保留在本机。"/>
           <WrapPanel>
             <Button Classes="yoling compact ghost" x:Name="Releases" Content="版本记录"/>
             <Button Classes="yoling compact ghost" x:Name="Help" Content="使用与反馈"/>

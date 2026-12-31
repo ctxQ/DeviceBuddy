@@ -17,7 +17,7 @@ internal static partial class Checks
         }
     }
 
-    private static int CheckUpdatePackage(string zip)
+    private static int CheckUpdatePackage(string zip, string oldProgram = null)
     {
         using var temp = new TemporaryWallpapers();
         var file = new FileInfo(zip);
@@ -36,6 +36,7 @@ internal static partial class Checks
         Check(hash == UpdateInstaller.Hash(Path.Combine(file.DirectoryName, "portable", "设备助手.exe")) &&
             hash == UpdateInstaller.Hash(staged), "updater stages the original executable byte-for-byte");
         Console.WriteLine($"PASS  DeviceBuddy updater verified v{version} ZIP and executable SHA-256 {hash}");
+        if (oldProgram != null) RehearseUpdate(temp,oldProgram,staged,hash);
         return 0;
     }
 
@@ -48,8 +49,50 @@ internal static partial class Checks
         return 0;
     }
 
+    // Exercise the real transport, release-asset redirect and package checks.
+    // This command only stages into a temporary test directory and never runs
+    // the downloaded file or calls the installed application's update helper.
+    private sealed class DownloadProgress : IProgress<UpdateProgress>
+    {
+        public int Last {get;private set;} = -1;
+        public bool? Mirror {get;private set;}
+        public void Report(UpdateProgress update)
+        {
+            if (Mirror != update.Mirror)
+            {
+                Last = -1;
+                Mirror = update.Mirror;
+                Console.WriteLine(update.Mirror ? "GH-Proxy" : "GitHub");
+            }
+            int value = update.Percent;
+            if (value<=Last || value>100) throw new InvalidDataException("Progress was not monotonic");
+            if (value/10!=Last/10 || Last<0) Console.WriteLine($"{DateTime.Now:HH:mm:ss} {value}%");
+            Last=value;
+        }
+    }
+    private static int DownloadAndVerifyRelease(bool mirror = false)
+    {
+        using var temp = new TemporaryWallpapers();
+        using var github = new GitHubUpdates();
+        var release = github.CheckAsync(new Version(0,0,0), default).GetAwaiter().GetResult();
+        Console.WriteLine($"Latest stable v{release.Version} · {release.Size} bytes");
+        string staged = temp.FileName("online-devicebuddy.exe.tmp");
+        var transfer = new DownloadProgress();
+        var hash = github.DownloadAsync(release,staged,transfer,default,mirror).GetAwaiter().GetResult();
+        Check(transfer.Last==100,"live package transfer finished");
+        Check(hash==UpdateInstaller.Hash(staged),"online staging hash");
+        GitHubUpdates.VerifyFile(staged,release.Version);
+        Check(github.CheckAsync(release.Version,default).GetAwaiter().GetResult()==null,
+            "already installed version is ignored");
+        if (release.Version <= GitHubUpdates.Current)
+            Check(github.CheckAsync(GitHubUpdates.Current,default).GetAwaiter().GetResult()==null,"no online downgrade");
+        Console.WriteLine($"PASS  Live ZIP SHA-256 {release.Sha256}, executable SHA-256 {hash}, version {release.Version}. No installation. Mirror={transfer.Mirror}.");
+        return 0;
+    }
+
     private static void VerifyUpdates()
     {
+        CheckRangeTransfers();
         using var temp = new TemporaryWallpapers();
         var version = GitHubUpdates.Current;
         var package = new MemoryStream();
@@ -88,6 +131,7 @@ internal static partial class Checks
 
         var old = new Version(3, 1, 0);
         var release = Latest(old);
+        CheckMirrorFallback(metadata, bytes, release);
         Check(release.Version == version && release.Sha256 == digest && downloads == 0, "check without downloading");
         Check(Latest(version) == null && Latest(new Version(30, 0, 0)) == null, "same and older ignored");
         foreach (var invalid in new[]
@@ -141,6 +185,10 @@ internal static partial class Checks
         Wait(100);
         Check(window.Updates.Content is "一键更新" && ui.Available?.Version == new Version(30, 1, 0),
             "manual check offers one click install");
+        window.PreferDownloadMirror.IsChecked = !settings.PreferDownloadMirror;
+        Click(window.Updates);
+        Check(window.UpdateStatus.Text.Contains("保存偏好"), "do not switch routes without saving");
+        window.PreferDownloadMirror.IsChecked = settings.PreferDownloadMirror;
         window.NotifyUsb.IsChecked = !settings.NotifyUsb;
         Click(window.Updates);
         Check(window.UpdateStatus.Text.Contains("保存偏好"), "preserve unsaved preferences");

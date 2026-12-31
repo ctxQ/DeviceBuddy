@@ -22,8 +22,12 @@ internal static partial class Checks
     {
         try
         {
+            if (args is ["--touchpad-panel", var image]) return CheckPadPanel(image);
             if (args is ["--verify-update-package", var zip]) return CheckUpdatePackage(zip);
+            if (args is ["--rehearse-update", var original, var localPackage]) return CheckUpdatePackage(localPackage,original);
             if (args is ["--github"]) return CheckRelease();
+            if (args is ["--github-download"]) return DownloadAndVerifyRelease();
+            if (args is ["--mirror-download"]) return DownloadAndVerifyRelease(true);
             if (args is ["--installed-updates", var installed]) return InstalledChecks.Updates(installed);
             if (args is ["--installed", var path]) return InstalledChecks.Run(path);
             if (args is ["--installed-wallpaper", var exe]) return InstalledChecks.Wallpaper(exe);
@@ -199,12 +203,23 @@ internal static partial class Checks
         queue.CloseAll();
 
         var tray = new TrayPanel();
+        Check(tray.TouchpadToggle.IsChecked == false && tray.TouchpadButton.Focusable, "touchpad opt-in with a separate panel button");
         tray.Update(2, 5, 1, false, true);
         tray.AutoScan.IsChecked = true;
         tray.WallpaperSummary.Text = "跟随系统";
         Layout(tray, 336);
         foreach (var scale in Scales) Save(tray, scale, $"{theme}-tray-{scale * 100}");
         Check(tray.ScanButton.Bounds.Height == 42 && tray.WallpaperSummary.Bounds.Width > 38, "tray geometry");
+        tray.UpdateTouchpad(DeviceBuddy.Touchpad.TouchpadState.Starting);
+        Check(!tray.TouchpadToggle.IsEnabled, "no second activation while touchpad starts");
+        tray.UpdateTouchpad(DeviceBuddy.Touchpad.TouchpadState.Remote);
+        Layout(tray,336);
+        Check(tray.TouchpadToggle.IsEnabled && tray.TouchpadToggle.IsChecked == true &&
+              tray.TouchpadSummary.Text=="已开启" && tray.TouchpadButton.Bounds.Width>190, "tray reflects background remote");
+        Save(tray,1.5,$"{theme}-tray-remote-150");
+        tray.UpdateTouchpad(DeviceBuddy.Touchpad.TouchpadState.Trial);
+        Check(tray.TouchpadSummary.Text=="试触中" && tray.TouchpadToggle.IsChecked==true,"trial mode can also be stopped from the tray");
+        tray.UpdateTouchpad(DeviceBuddy.Touchpad.TouchpadState.Off);
         tray.Update(2, 5, 1, true, true);
         Check(!tray.ScanButton.IsEnabled, "single scan");
         Click(tray.ThemeButton);

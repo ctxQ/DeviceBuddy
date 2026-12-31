@@ -1,10 +1,35 @@
 using System.Diagnostics;
 using System.IO;
 using System.Windows.Automation;
+using System.Runtime.InteropServices;
+using System.Text;
 
 /// <summary>限定同一进程的设备列表和壁纸设置，不更改任何偏好。</summary>
 internal static class InstalledChecks
 {
+    private delegate bool VisitWindow(IntPtr hwnd, IntPtr context);
+    [DllImport("user32")] private static extern bool EnumWindows(VisitWindow visit, IntPtr context);
+    [DllImport("user32")] private static extern uint GetWindowThreadProcessId(IntPtr hwnd, out int owner);
+    [DllImport("user32",CharSet=CharSet.Unicode)] private static extern int GetClassNameW(IntPtr hwnd, StringBuilder name, int capacity);
+
+    // The recovery helper runs the same executable but has no Avalonia UI.
+    private static Process RunningHost(string path)
+    {
+        var ids = new HashSet<int>();
+        EnumWindows((hwnd,_) =>
+        {
+            var name = new StringBuilder(96);
+            if (GetClassNameW(hwnd,name,name.Capacity)>0 && name.ToString().StartsWith("AvaloniaMessageWindow",StringComparison.Ordinal))
+            {
+                GetWindowThreadProcessId(hwnd,out int owner);
+                ids.Add(owner);
+            }
+            return true;
+        },IntPtr.Zero);
+        return Process.GetProcessesByName("设备助手").Single(p => ids.Contains(p.Id) &&
+            string.Equals(p.MainModule?.FileName,path,StringComparison.OrdinalIgnoreCase));
+    }
+
     private static string CheckedPath(string filename)
     {
         var path = Path.GetFullPath(filename);
@@ -86,8 +111,7 @@ internal static class InstalledChecks
     internal static int Updates(string filename)
     {
         var path = CheckedPath(filename);
-        using var running = Process.GetProcessesByName("设备助手").Single(p =>
-            string.Equals(p.MainModule?.FileName, path, StringComparison.OrdinalIgnoreCase));
+        using var running = RunningHost(path);
         var target = new AndCondition(new PropertyCondition(AutomationElement.ProcessIdProperty, running.Id),
             new PropertyCondition(AutomationElement.NameProperty, "偏好设置与关于 · 设备助手"));
         AutomationElement Window() => AutomationElement.RootElement.FindFirst(TreeScope.Children, target);
@@ -105,9 +129,15 @@ internal static class InstalledChecks
             {
                 Thread.Sleep(250);
                 if (Named("自动检查更新") == null) continue;
-                if (Named("已是最新版本。") != null || Named("一键更新") != null)
+                if ((clicked && Named("已是最新版本。") != null) || Named("一键更新") != null)
                 {
-                    Console.WriteLine($"PASS  GitHub update UI. Manual={clicked}, available={Named("一键更新") != null}");
+                    // The caption and ToggleSwitch share their accessible name.
+                    var option = Window()?.FindFirst(TreeScope.Descendants, new AndCondition(
+                        new PropertyCondition(AutomationElement.NameProperty, "国内下载加速"),
+                        new PropertyCondition(AutomationElement.IsTogglePatternAvailableProperty, true)))
+                        ?? throw new InvalidOperationException("Download mirror switch not found.");
+                    var mirror = (TogglePattern)option.GetCurrentPattern(TogglePattern.Pattern);
+                    Console.WriteLine($"PASS  GitHub update UI. Manual={clicked}, available={Named("一键更新") != null}, mirror={mirror.Current.ToggleState}");
                     return 0;
                 }
                 if (Named("检查更新") is { } check)
@@ -128,8 +158,7 @@ internal static class InstalledChecks
     internal static int Wallpaper(string filename)
     {
         var path = CheckedPath(filename);
-        using var running = Process.GetProcessesByName("设备助手").Single(p =>
-            string.Equals(p.MainModule?.FileName, path, StringComparison.OrdinalIgnoreCase));
+        using var running = RunningHost(path);
         var target = new AndCondition(new PropertyCondition(AutomationElement.ProcessIdProperty, running.Id),
             new PropertyCondition(AutomationElement.NameProperty, "壁纸设置 · 设备助手"));
         AutomationElement Window() => AutomationElement.RootElement.FindFirst(TreeScope.Children, target);
@@ -181,8 +210,7 @@ internal static class InstalledChecks
     {
         var path = CheckedPath(filename);
 
-        var running = Process.GetProcessesByName("设备助手").Single(p =>
-            string.Equals(p.MainModule?.FileName, path, StringComparison.OrdinalIgnoreCase));
+        using var running = RunningHost(path);
         var target = new AndCondition(
             new PropertyCondition(AutomationElement.ProcessIdProperty, running.Id),
             new PropertyCondition(AutomationElement.NameProperty, "刘海消息提示"));

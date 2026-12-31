@@ -1,6 +1,26 @@
-# 设备助手 3.2.0 · YolingOS 2.0
+# 设备助手 3.4.0 · YolingOS 2.0
 
 目标框架为 `net10.0-windows10.0.19041.0`，发布架构为 Windows x64。使用现有自启键 `DeviceBuddy`、单实例互斥量和 `%APPDATA%\BthBuddy\settings.ini`。首次使用默认深色，完成偏好设置才启动监听。已有用户沿用自动扫描偏好。再次运行会通过当前会话的事件通知已有实例显示设备列表。
+
+## 触摸板
+
+托盘开关控制当前会话。`--touchpad` 打开光轨面板，已有实例时通知它显示面板。`--touchpad-on` 供已完成首次设置的用户启动程序时直接开启后台遥控，不改保存的启动偏好。命令行 `--preview touchpad` 禁止真实遥控，供打包验证使用。
+
+`BthBuddy.Touchpad` 共享 `PulsePad` 的手势、桌面截取和光轨代码。用户打开面板或启用遥控后，主程序在独立 STA 线程上运行 WPF 和 WebView2。托盘图标和应用退出流程统一由 AppHost 管理。独立版与内嵌模块共用会话事件，防止同时接管。需要修改 Windows 外接鼠标联动选项时，同一可执行文件的恢复助手先启动并等待退出信号。
+
+可运行 `dotnet run --project BthBuddy.Checks -c Release -- --touchpad-panel ./work/pad.png` 验证单实例保护、托管窗口和五指绘制。使用 `dotnet run --project PulsePad/Checks -c Release` 验证触点分包、旋转、三指和五指捏合、选框及模拟剪贴板内容。
+
+`GestureProfile` 统一定义可绑定手势、兼容动作和默认值。主程序读取 `%APPDATA%\BthBuddy\gestures.json`，独立版读取 `%APPDATA%\PulsePad\gestures.json`。编辑器通过本地 WebView 消息提交完整草稿，校验后原子写入，下一次手势生效。命令行预览不写用户文件。导航动作只允许 `PadShortcuts` 内置的按键组合。
+
+## 在线更新验证
+
+- `BthBuddy.Checks.exe --github` 查询 GitHub 最新正式版及其便携包元数据。
+- `BthBuddy.Checks.exe --github-download` 实际下载并校验最新便携包，在临时目录检查程序版本和摘要，不安装或运行下载的文件。
+- `BthBuddy.Checks.exe --mirror-download` 在相同的 GitHub 元数据检查后，优先从 GH-Proxy 下载。每次换站输出线路名，末尾的 `Mirror=True` 表示最终通过校验的文件来自加速站。此检查不安装下载的程序。
+- `BthBuddy.Checks.exe --installed-updates "当前程序完整路径"` 在已运行的托盘实例中检查更新。存在恢复助手时按 Avalonia 窗口归属定位主进程。
+- `BthBuddy.Checks.exe --rehearse-update "旧版本程序" "本地新版本便携包.zip"` 只在临时副本上验证替换和回退。成功路径启动本地构建的触摸板预览，失败路径核对旧程序能否逐字节恢复。
+
+下载大于或等于 16 MiB 的更新包时，最多使用四个并行字节范围。若首个请求返回完整包，使用单路下载。GH-Proxy 等待响应头最多 18 秒，分段读取空闲超时 25 秒，GitHub 的读取空闲超时为 90 秒。分段断线允许在原站从写入位置续传两次。仅通过预设的 `https://gh-proxy.org/` 前缀下载，拒绝加速站重定向。下载或校验失败时清空临时包，再按相同的官方版本和摘要从 GitHub 获取。用户取消时不切换线路。写入临时文件后依次检查总长度、整包 SHA-256、可执行文件名、产品名和版本。
 
 ## 桌面壁纸
 
@@ -35,7 +55,7 @@ dotnet publish .\BthBuddy -c Release -r win-x64 --self-contained true -o .\relea
 - `DeviceApp.axaml` 引用 YolingOS.Avalonia 2.0.0 的 `Themes/Desktop.axaml`，使用 Avalonia Desktop 12.2.2 及 Skia 渲染。通过主题库的 `Theme.SetTheme` 切换深浅色。托盘和壁纸卡片采用 GlassBorder、ContinuousBorder、状态徽章和设计系统的图标与语义画刷。
 - `DeviceNotices.cs` 负责设备内容。正式运行与测试分别使用 YolingOS 的 NoticeIsland.Desktop 和 IslandHost。贴顶刘海由组件库提供，排队消息在下方显示。DesktopIsland 为单条纯提示启用鼠标穿透，出现交互卡片或候选消息时恢复操作。
 - 发现新设备后 10 秒自动关闭，悬停或切到其他消息不延长时限。点击配对时取消倒计时，配对失败会重新计时 10 秒。关闭、替换或移出队列时会取消旧任务，过期回调不能关闭新消息。
-- OverviewPanel 根据设备快照更新列表，保留折叠和滚动状态。BatteryMeter 只显示已连接 BLE 设备的有效电量。TrayPanel 按光标所在显示器定位，系统托盘继续使用 Windows Forms 的 NotifyIcon。测试项目为访问 Windows UI 自动化保留 WPF 框架引用，正式应用无 WPF 界面依赖。
+- OverviewPanel 根据设备快照更新列表，保留折叠和滚动状态。BatteryMeter 只显示已连接 BLE 设备的有效电量。TrayPanel 按光标所在显示器定位，系统托盘继续使用 Windows Forms 的 NotifyIcon。
 
 ## 蓝牙扫描
 

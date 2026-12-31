@@ -27,6 +27,8 @@ internal static class UpdateInstaller
     {
         Directory.CreateDirectory(backup);
         if (File.Exists(settings)) CopyVerified(settings, Path.Combine(backup, "settings.ini"));
+        var gestures = Path.Combine(Path.GetDirectoryName(settings), "gestures.json");
+        if (File.Exists(gestures)) CopyVerified(gestures, Path.Combine(backup, "gestures.json"));
         if (!Directory.Exists(wallpapers)) return;
         var options = new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = false,
             AttributesToSkip = FileAttributes.ReparsePoint };

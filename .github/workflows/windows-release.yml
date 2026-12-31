@@ -4,7 +4,7 @@ on:
     inputs:
       version:
         description: Published source tag without the v prefix
-        default: '3.2.0'
+        default: '3.4.0'
         required: true
         type: string
 
@@ -49,6 +49,8 @@ jobs:
           $image.Save("$photos\Light.png",[System.Drawing.Imaging.ImageFormat]::Png)
           $image.Save("$photos\Dark.jpg",[System.Drawing.Imaging.ImageFormat]::Jpeg)
           $image.Dispose()
+          dotnet run --project PulsePad/Checks -c Release
+          if ($LASTEXITCODE) { throw 'Gesture regression' }
           dotnet build BthBuddy.Checks -c Release
           if ($LASTEXITCODE) { throw 'Build failed' }
           dotnet run --project BthBuddy.Checks --no-build -c Release -- ./work/review $photos.FullName

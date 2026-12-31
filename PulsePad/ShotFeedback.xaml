@@ -1,0 +1,41 @@
+<Window x:Class="PulsePad.ShotFeedback" x:ClassModifier="internal"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ WindowStyle="None" ResizeMode="NoResize" WindowStartupLocation="Manual"
+ AllowsTransparency="True" Background="Transparent" ShowActivated="False"
+ ShowInTaskbar="False" Topmost="True" Focusable="False" IsHitTestVisible="False"
+ Width="1" Height="1" Title="旋音 · 截图提示" UseLayoutRounding="True">
+ <Grid x:Name="Scene" ClipToBounds="True">
+  <Grid x:Name="Glow" HorizontalAlignment="Left" VerticalAlignment="Top" ClipToBounds="True">
+   <Border BorderThickness="18" BorderBrush="#147EFFDE" Background="#096BFFE0"/>
+   <Border BorderThickness="10" BorderBrush="#287EFFDE"/>
+   <Border BorderThickness="6" BorderBrush="#387EFFDE"/>
+   <Border BorderThickness="3.5">
+    <Border.BorderBrush>
+     <LinearGradientBrush StartPoint="0,0" EndPoint="1,0.85">
+      <GradientStop Offset="0" Color="#E5FFF8"/>
+      <GradientStop Offset=".28" Color="#6EFFE2"/>
+      <GradientStop Offset=".65" Color="#65F6F3"/>
+      <GradientStop Offset="1" Color="#B0FFE3"/>
+     </LinearGradientBrush>
+    </Border.BorderBrush>
+   </Border>
+  </Grid>
+  <Border x:Name="Banner" Background="#FC101D29" BorderBrush="#994ECFBE" BorderThickness="1"
+          CornerRadius="18" Padding="15,12,21,12" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0,36,0,0">
+   <Border.Effect><DropShadowEffect Color="#020710" BlurRadius="25" ShadowDepth="4" Opacity=".47"/></Border.Effect>
+   <Border.RenderTransform><TranslateTransform x:Name="Offset"/></Border.RenderTransform>
+   <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+    <Grid Width="34" Height="34">
+     <Ellipse x:Name="IconCircle" Fill="#76F7D7"/>
+     <Path x:Name="StatusMark" Data="M 9,17.4 L 14.9,23.1 L 25.3,11.6" StrokeThickness="2.8" Stroke="#0B352F"
+           StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+    </Grid>
+    <StackPanel Margin="13,0,0,0" VerticalAlignment="Center" TextElement.FontFamily="Segoe UI, Microsoft YaHei UI">
+     <TextBlock x:Name="Headline" FontSize="15" FontWeight="SemiBold" Foreground="#F4FAFF" Text="整屏截图已复制"/>
+     <TextBlock x:Name="Detail" FontSize="12" Foreground="#B4CFDB" Margin="0,3,0,0"/>
+    </StackPanel>
+   </StackPanel>
+  </Border>
+ </Grid>
+</Window>

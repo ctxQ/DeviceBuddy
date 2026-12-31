@@ -64,7 +64,7 @@ internal sealed class UpdateService : IDisposable
         Justification = "An empty Location is the single-file deployment check.")]
     private static bool SingleFile => string.IsNullOrEmpty(typeof(Program).Assembly.Location);
 
-    internal async Task RunAsync(bool background, Func<string> blocked = null)
+    internal async Task RunAsync(bool background, Func<string> blocked = null, bool preferMirror = false)
     {
         if (_disposed || Busy) return;
         _background = background;
@@ -97,12 +97,14 @@ internal sealed class UpdateService : IDisposable
             var id = Guid.NewGuid();
             staged = UpdateInstaller.Stage(Startup.ExePath, id);
             Show($"正在下载 {Available.Version}…");
-            var progress = new Progress<int>(p =>
+            var progress = new Progress<UpdateProgress>(p =>
             {
-                if (_operation == operation && !Restarting && !token.IsCancellationRequested)
-                    Show(p == 100 ? "正在校验更新包…" : $"正在下载 {Available.Version}  ·  {p}%");
+                if (_operation != operation || Restarting || token.IsCancellationRequested) return;
+                string source = p.Mirror ? "GH-Proxy" : preferMirror ? "已切回 GitHub" : "GitHub";
+                Show(p.Percent == 100 ? $"正在校验更新包  ·  {source}" :
+                    $"下载 {Available.Version}  ·  {source}  ·  {p.Percent}%");
             });
-            var hash = await Task.Run(() => _github.DownloadAsync(Available, staged, progress, token), token);
+            var hash = await Task.Run(() => _github.DownloadAsync(Available, staged, progress, token, preferMirror), token);
             token.ThrowIfCancellationRequested();
             if (blocked?.Invoke() is string conflict) { Show(conflict); return; }
             Restarting = true;

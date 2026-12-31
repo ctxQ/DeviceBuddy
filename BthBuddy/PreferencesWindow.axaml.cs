@@ -26,8 +26,10 @@ internal partial class PreferencesWindow : Window
             ? "开始后，设备助手会在系统托盘运行。双击图标查看设备，右击可更换壁纸、调整设置或退出。首次使用默认关闭开机启动和壁纸切换。"
             : "双击托盘图标查看设备，右击可更换壁纸或退出。关闭通知不影响设备列表。";
         AutoUpdate.IsChecked = settings.AutoUpdate;
+        PreferDownloadMirror.IsChecked = settings.PreferDownloadMirror;
         UpdateRow.IsVisible = !first;
         AutoScan.IsChecked = settings.AutoScan;
+        TouchpadOnStart.IsChecked = settings.TouchpadOnStart;
         NotifyNew.IsChecked = settings.NotifyNew;
         NotifyConnected.IsChecked = settings.NotifyConnected;
         NotifyUsb.IsChecked = settings.NotifyUsb;
@@ -40,7 +42,9 @@ internal partial class PreferencesWindow : Window
         {
             var edited = settings.Copy();
             edited.AutoUpdate = AutoUpdate.IsChecked == true;
+            edited.PreferDownloadMirror = PreferDownloadMirror.IsChecked == true;
             edited.AutoScan = AutoScan.IsChecked == true;
+            edited.TouchpadOnStart = TouchpadOnStart.IsChecked == true;
             edited.NotifyNew = NotifyNew.IsChecked == true;
             edited.NotifyConnected = NotifyConnected.IsChecked == true;
             edited.NotifyUsb = NotifyUsb.IsChecked == true;
@@ -56,6 +60,8 @@ internal partial class PreferencesWindow : Window
         if (updates != null)
         {
             string Blocked() => AutoUpdate.IsChecked != settings.AutoUpdate || AutoScan.IsChecked != settings.AutoScan ||
+                PreferDownloadMirror.IsChecked != settings.PreferDownloadMirror ||
+                TouchpadOnStart.IsChecked != settings.TouchpadOnStart ||
                 NotifyNew.IsChecked != settings.NotifyNew || NotifyConnected.IsChecked != settings.NotifyConnected ||
                 NotifyUsb.IsChecked != settings.NotifyUsb || Summary.IsChecked != settings.Summary
                 ? "请先保存偏好设置或撤销更改，再更新。" : blocked?.Invoke();
@@ -65,14 +71,15 @@ internal partial class PreferencesWindow : Window
                 Updates.Content = updates.ActionText;
                 Updates.Classes.Set("primary", updates.Available != null && !updates.Busy);
                 Updates.IsEnabled = !updates.Restarting;
-                DeviceOptions.IsEnabled = AutoUpdate.IsEnabled = Apply.IsEnabled = Cancel.IsEnabled = !updates.Installing;
+                DeviceOptions.IsEnabled = AutoUpdate.IsEnabled = PreferDownloadMirror.IsEnabled =
+                    TouchpadOnStart.IsEnabled = Apply.IsEnabled = Cancel.IsEnabled = !updates.Installing;
             }
             updates.Changed += Refresh;
             Refresh();
             Updates.Click += async (_, _) =>
             {
                 if (updates.Busy) updates.Cancel();
-                else await updates.RunAsync(false, Blocked);
+                else await updates.RunAsync(false, Blocked, settings.PreferDownloadMirror);
             };
             Closing += (_, e) =>
             {

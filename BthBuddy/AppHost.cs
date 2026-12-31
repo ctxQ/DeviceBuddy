@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Avalonia.Controls;
 using Avalonia.Threading;
+using DeviceBuddy.Touchpad;
 using YolingOS.Avalonia;
 using Drawing = System.Drawing;
 using WinForms = System.Windows.Forms;
@@ -47,13 +48,14 @@ namespace BthBuddy
     /// <summary>
     /// 程序主体：托盘图标常驻 + 后台扫描 + 弹窗调度。没有常驻窗口，桌面上不占任何地方。
     /// 一切"看得见"的东西只在新设备出现时才冒出来，几秒后自己消失。
-    /// 管两类设备：蓝牙（含 BLE）和 USB 转串口。
+    /// 管理蓝牙、USB 串口，以及按需启动的触摸板遥控。
     /// </summary>
     internal sealed class AppHost : IDisposable
     {
         private Settings _settings;
         private PreferencesWindow _preferences;
         private readonly UpdateService _updates = new();
+        private readonly TouchpadService _touchpad = new();
         private bool _pairing;
         private readonly BluetoothWatcher _watcher;
         private readonly UsbWatcher _usb;
@@ -101,6 +103,14 @@ namespace BthBuddy
             _usb.Changed += OnUsbChanged;
 
             BuildTray();
+            _touchpad.StateChanged += () => _dispatcher.Post(() =>
+            {
+                if (!_disposed) RefreshTray();
+            });
+            _touchpad.Notification += message => _dispatcher.Post(() =>
+            {
+                if (!_disposed) NoticeIsland.Desktop.Show(message, ToastKind.Info, 3600);
+            });
             _updates.Found += version =>
             {
                 if (_preferences == null)
@@ -199,6 +209,12 @@ namespace BthBuddy
                     if (actual != requested)
                         NoticeIsland.Desktop.Show("无法更改开机启动设置", ToastKind.Warning);
                 };
+                panel.TouchpadButton.Click += (_, _) => { _popup.Hide(); ShowTouchpad(); };
+                panel.TouchpadToggle.Click += (_, _) =>
+                {
+                    if (panel.TouchpadToggle.IsChecked == true) EnableTouchpad();
+                    else _touchpad.SetEnabled(false);
+                };
                 panel.WallpaperButton.Click += (_, _) => { _popup.Hide(); ShowWallpaper(); };
                 panel.ThemeChanged += theme =>
                 {
@@ -225,6 +241,19 @@ namespace BthBuddy
         {
             if (_popup != null)
                 _popup.Panel.SettingsLabel.Text = _updates.Available == null ? "偏好设置与关于" : "设置 · 有新版本";
+        }
+
+        internal void ShowTouchpad()
+        {
+            if (_disposed) return;
+            if (_updates.Installing) { ShowPreferences(); return; }
+            _touchpad.Show();
+        }
+
+        internal void EnableTouchpad()
+        {
+            if (_disposed || _updates.Installing) return;
+            _touchpad.SetEnabled(true);
         }
 
         internal void ShowPreferences()
@@ -463,8 +492,15 @@ namespace BthBuddy
         private void RefreshTray()
         {
             int online = _lastList.Count(d => d.Connected);
-            SetTrayText(_scanning ? "设备助手 · 正在搜索附近蓝牙设备…" :
-                $"设备助手 · 蓝牙 {online}/{_lastList.Count} · 串口 {_usbList.Count}");
+            string pad = _touchpad.State switch
+            {
+                TouchpadState.Remote => " · 触摸板遥控中",
+                TouchpadState.Trial => " · 独立试触中",
+                _ => ""
+            };
+            SetTrayText((_scanning ? "设备助手 · 正在搜索附近蓝牙设备…" :
+                $"设备助手 · 蓝牙 {online}/{_lastList.Count} · 串口 {_usbList.Count}") + pad);
+            _popup?.Panel.UpdateTouchpad(_touchpad.State);
             _popup?.Panel.Update(online, _lastList.Count, _usbList.Count, _scanning, _firstScanDone);
             _notices.UpdateOverview(_lastList, _usbList, _scanning || !_firstScanDone, _watcher.LastError);
         }
@@ -514,6 +550,7 @@ namespace BthBuddy
         public void Dispose()
         {
             _disposed = true;
+            _touchpad.Dispose();
             _updates.Dispose();
             _wallpapers.Dispose();
             try

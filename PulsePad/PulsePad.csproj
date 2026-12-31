@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <ApplicationIcon Condition="Exists('pulse.ico')">pulse.ico</ApplicationIcon>
+    <RootNamespace>PulsePad</RootNamespace>
+    <AssemblyName>PulsePad</AssemblyName>
+    <Title>旋音 · PulsePad</Title>
+    <Description>触摸板媒体遥控器</Description>
+    <Version>1.4.0</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <NuGetAudit>false</NuGetAudit>
+    <PublishSingleFile Condition="'$(RuntimeIdentifier)' == 'win-x64'">true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile Condition="'$(SelfContained)' == 'true'">true</EnableCompressionInSingleFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2792.45" />
+    <EmbeddedResource Include="Desktop.html;Pad.css;Trails.js;Controls.js;pulse.ico" />
+    <Using Remove="System.Drawing;System.Windows.Forms" />
+    <Compile Remove="Checks/**/*.cs" />
+    <None Remove="Checks/**" />
+    <Page Remove="Checks/**" />
+  </ItemGroup>
+</Project>
